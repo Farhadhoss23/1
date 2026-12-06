@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#176b45"><title>আদর্শ খামার | Cattle Manager</title>
+<style>
+:root{--green:#176b45;--deep:#104d34;--gold:#d6a83e;--bg:#f4f7f4;--ink:#1d2b23;--muted:#68766d;--line:#dce5dd;--white:#fff;--red:#b84242}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(120deg,var(--deep),var(--green));color:white;padding:20px max(18px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:var(--gold);color:#173b29;display:grid;place-items:center;font-size:25px;font-weight:800}.brand h1{font-size:20px;margin:0}.brand small{opacity:.8}
+main{max-width:1100px;margin:22px auto;padding:0 16px}.tabs{display:flex;gap:8px;overflow:auto;padding:4px 0 14px}.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:10px;padding:10px 14px;color:var(--ink);font-weight:650}.tabs button.active{background:var(--green);color:white;border-color:var(--green)}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #183b2410}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.stat{padding:16px;border-radius:14px;background:#f2f7f2;border:1px solid var(--line)}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:6px;color:var(--green)}
+h2{font-size:20px;margin:0 0 14px}h3{font-size:16px;margin:0 0 10px}.muted{color:var(--muted)}label{display:block;font-size:13px;color:var(--muted);margin:0 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8ce;border-radius:9px;font:inherit;background:white;color:var(--ink)}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px}.btn{border:0;border-radius:9px;background:var(--green);color:white;padding:11px 16px;font-weight:700;font:inherit;cursor:pointer}.btn.secondary{background:#edf4ee;color:var(--green);border:1px solid var(--line)}.btn.danger{background:#fff0f0;color:var(--red);border:1px solid #f0cccc}.actions{display:flex;gap:8px;flex-wrap:wrap}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--muted);background:#f8faf8}.empty{padding:22px;text-align:center;color:var(--muted)}.hidden{display:none!important}.notice{background:#fff8e6;border:1px solid #f0dfad;border-radius:12px;padding:12px;color:#69531c;font-size:13px;margin-top:12px}.pill{display:inline-block;background:#e9f4eb;color:var(--green);padding:3px 8px;border-radius:20px;font-size:12px}.foot{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:600px){header{padding:16px}.brand h1{font-size:18px}.panel{padding:14px}main{margin-top:14px}.stat strong{font-size:22px}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">আ</div><div><h1>আদর্শ খামার</h1><small>খামার ব্যবস্থাপনা • মোঃ ফরহাদ হোসাইন</small></div></div><span class="pill">প্রথম সংস্করণ</span></header>
+<main>
+<nav class="tabs" id="tabs">
+<button class="active" data-tab="home">ড্যাশবোর্ড</button><button data-tab="cattle">গরুর তালিকা</button><button data-tab="feed">খাবার</button><button data-tab="health">চিকিৎসা</button><button data-tab="money">আয়-ব্যয়</button><button data-tab="reminders">রিমাইন্ডার</button>
+</nav>
+<section id="home" class="view">
+<div class="grid" id="stats"></div>
+<div class="panel"><h2>সাম্প্রতিক কার্যক্রম</h2><div id="recent" class="muted">এখনো কোনো তথ্য যোগ করা হয়নি।</div></div>
+<div class="notice">তথ্য এই ডিভাইসের ব্রাউজারে সংরক্ষিত হচ্ছে। ব্রাউজারের ডেটা মুছে ফেললে তথ্য হারাতে পারে। আপাতত নিয়মিত ব্যাকআপ রাখুন।</div>
+</section>
+<section id="cattle" class="view hidden">
+<div class="panel"><h2>নতুন গরু যোগ করুন</h2><form id="cattleForm"><div class="fields">
+<div><label>গরুর আইডি *</label><input name="id" placeholder="যেমন: গরু-০০২" required></div><div><label>নাম</label><input name="name" placeholder="গরুর নাম"></div><div><label>জাত</label><input name="breed" placeholder="যেমন: শাহীওয়াল"></div><div><label>লিঙ্গ</label><select name="sex"><option>ষাঁড়</option><option>গাভী</option><option>বকনা</option><option>বাছুর</option></select></div><div><label>বয়স (মাস)</label><input name="age" type="number" min="0"></div><div><label>বর্তমান ওজন (কেজি)</label><input name="weight" type="number" min="0" step=".1"></div><div><label>ক্রয়মূল্য (টাকা)</label><input name="price" type="number" min="0"></div><div><label>ক্রয়ের তারিখ</label><input name="date" type="date"></div><div><label>রং</label><input name="color"></div><div><label>স্বাস্থ্য অবস্থা</label><select name="status"><option>সুস্থ</option><option>চিকিৎসাধীন</option><option>পর্যবেক্ষণে</option></select></div></div><button class="btn">গরু সংরক্ষণ করুন</button></form></div>
+<div class="panel"><h2>গরুর তালিকা</h2><div class="tablewrap" id="cattleList"></div></div>
+</section>
+<section id="feed" class="view hidden"><div class="panel"><h2>দৈনিক খাবারের রেকর্ড</h2><form id="feedForm"><div class="fields"><div><label>গরু</label><select name="cattle" class="cattleOptions"></select></div><div><label>খাবারের নাম *</label><input name="item" required placeholder="ঘাস/খড়/ভুসি"></div><div><label>পরিমাণ</label><input name="qty" placeholder="যেমন: ২ কেজি"></div><div><label>খরচ (টাকা)</label><input name="cost" type="number" min="0"></div><div><label>তারিখ</label><input name="date" type="date"></div></div><button class="btn">খাবারের তথ্য যোগ করুন</button></form></div><div class="panel"><h2>খাবারের রেকর্ড</h2><div id="feedList" class="tablewrap"></div></div></section>
+<section id="health" class="view hidden"><div class="panel"><h2>ওষুধ, টিকা ও চিকিৎসার রেকর্ড</h2><form id="healthForm"><div class="fields"><div><label>গরু</label><select name="cattle" class="cattleOptions"></select></div><div><label>ধরন</label><select name="kind"><option>ওষুধ</option><option>টিকা</option><option>ভেটেরিনারি পরীক্ষা</option><option>অন্যান্য</option></select></div><div><label>ওষুধ/কাজের নাম *</label><input name="item" required></div><div><label>তারিখ</label><input name="date" type="date"></div><div><label>পরবর্তী তারিখ</label><input name="next" type="date"></div><div><label>খরচ (টাকা)</label><input name="cost" type="number" min="0"></div></div><div style="margin-bottom:12px"><label>নির্দেশনা/নোট (ভেটেরিনারি চিকিৎসকের পরামর্শ লিখুন)</label><textarea name="note" rows="2"></textarea></div><button class="btn">চিকিৎসার তথ্য সংরক্ষণ</button></form></div><div class="panel"><h2>চিকিৎসার ইতিহাস</h2><div id="healthList" class="tablewrap"></div></div></section>
+<section id="money" class="view hidden"><div class="panel"><h2>আয়-ব্যয়ের হিসাব</h2><form id="moneyForm"><div class="fields"><div><label>ধরন</label><select name="type"><option value="expense">ব্যয়</option><option value="income">আয়</option></select></div><div><label>খাত *</label><input name="category" required placeholder="গরু ক্রয়/বিক্রয়/খাবার"></div><div><label>পরিমাণ (টাকা) *</label><input name="amount" type="number" min="0" required></div><div><label>তারিখ</label><input name="date" type="date"></div><div><label>সম্পর্কিত গরু</label><select name="cattle" class="cattleOptions"></select></div></div><button class="btn">হিসাব যোগ করুন</button></form></div><div class="grid" id="moneyStats"></div><div class="panel"><h2>হিসাবের খাতা</h2><div id="moneyList" class="tablewrap"></div></div></section>
+<section id="reminders" class="view hidden"><div class="panel"><h2>নতুন রিমাইন্ডার</h2><form id="reminderForm"><div class="fields"><div><label>কাজের নাম *</label><input name="title" required placeholder="যেমন: টিকা দেওয়া"></div><div><label>গরু</label><select name="cattle" class="cattleOptions"></select></div><div><label>তারিখ *</label><input name="date" type="date" required></div></div><button class="btn">রিমাইন্ডার যোগ করুন</button></form></div><div class="panel"><h2>রিমাইন্ডারের তালিকা</h2><div id="reminderList"></div></div></section>
+<div class="foot">আদর্শ খামার • সংস্করণ ১.০ • তথ্য আপনার ডিভাইসে সংরক্ষিত</div>
+</main>
+<script>
+const KEY='adorshoKhamar.v1';
+const blank={cattle:[{id:'গরু-০০১',name:'শাহীওয়াল',breed:'শাহীওয়াল',sex:'ষাঁড়',age:'১৮',weight:'১৮০',price:'৬১০০০',date:'2026-11-10',color:'লাল',status:'সুস্থ'}],feed:[],health:[],money:[],reminders:[]};
+let db;try{db=JSON.parse(localStorage.getItem(KEY))||blank}catch(e){db=blank}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const taka=n=>'৳ '+(Number(n)||0).toLocaleString('bn-BD');
+const today=()=>new Date().toISOString().slice(0,10);
+function table(headers,rows){if(!rows.length)return '<div class="empty">এখনো কোনো তথ্য নেই।</div>';return '<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>'}
+function cattleName(id){const c=db.cattle.find(x=>x.id===id);return c?(c.name||c.id):'সাধারণ'}
+function options(){document.querySelectorAll('.cattleOptions').forEach(s=>{const v=s.value;s.innerHTML='<option value="">সাধারণ/নির্বাচন নেই</option>'+db.cattle.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.id+' '+(c.name||''))+'</option>').join('');s.value=v})}
+function render(){
+const income=db.money.filter(x=>x.type==='income').reduce((a,x)=>a+Number(x.amount),0),expense=db.money.filter(x=>x.type==='expense').reduce((a,x)=>a+Number(x.amount),0);
+document.getElementById('stats').innerHTML=[['মোট গরু',db.cattle.length+' টি'],['মোট আয়',taka(income)],['মোট ব্যয়',taka(expense)],['নিট হিসাব',taka(income-expense)]].map(x=>'<div class="stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
+document.getElementById('recent').innerHTML=db.cattle.length?'সর্বশেষ গরুর তালিকা: '+db.cattle.slice(-3).map(c=>esc(c.id+' — '+(c.name||'নাম নেই'))).join(' • '):'এখনো কোনো গরু যোগ করা হয়নি।';
+document.getElementById('cattleList').innerHTML=table(['আইডি / নাম','জাত','বয়স','ওজন','ক্রয়মূল্য','স্বাস্থ্য',''],db.cattle.map((c,i)=>'<tr><td><b>'+esc(c.id)+'</b><br>'+esc(c.name)+'</td><td>'+esc(c.breed)+'</td><td>'+esc(c.age)+' মাস</td><td>'+esc(c.weight)+' কেজি</td><td>'+taka(c.price)+'</td><td>'+esc(c.status)+'</td><td><button class="btn danger" onclick="del(\'cattle\','+i+')">মুছুন</button></td></tr>'));
+document.getElementById('feedList').innerHTML=table(['তারিখ','গরু','খাবার','পরিমাণ','খরচ',''],db.feed.map((x,i)=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(cattleName(x.cattle))+'</td><td>'+esc(x.item)+'</td><td>'+esc(x.qty)+'</td><td>'+taka(x.cost)+'</td><td><button class="btn danger" onclick="del(\'feed\','+i+')">মুছুন</button></td></tr>'));
+document.getElementById('healthList').innerHTML=table(['তারিখ','গরু','ধরন / নাম','পরবর্তী তারিখ','নোট',''],db.health.map((x,i)=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(cattleName(x.cattle))+'</td><td>'+esc(x.kind)+'<br>'+esc(x.item)+'</td><td>'+esc(x.next)+'</td><td>'+esc(x.note)+'</td><td><button class="btn danger" onclick="del(\'health\','+i+')">মুছুন</button></td></tr>'));
+document.getElementById('moneyStats').innerHTML=[['মোট আয়',taka(income)],['মোট ব্যয়',taka(expense)],['আয়-ব্যয়ের পার্থক্য',taka(income-expense)]].map(x=>'<div class="stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
+document.getElementById('moneyList').innerHTML=table(['তারিখ','ধরন','খাত','গরু','টাকা',''],db.money.map((x,i)=>'<tr><td>'+esc(x.date)+'</td><td>'+(x.type==='income'?'আয়':'ব্যয়')+'</td><td>'+esc(x.category)+'</td><td>'+esc(cattleName(x.cattle))+'</td><td>'+taka(x.amount)+'</td><td><button class="btn danger" onclick="del(\'money\','+i+')">মুছুন</button></td></tr>'));
+document.getElementById('reminderList').innerHTML=db.reminders.length?db.reminders.map((x,i)=>'<div class="stat" style="margin-bottom:8px"><b>'+esc(x.title)+'</b> • '+esc(x.date)+' • '+esc(cattleName(x.cattle))+' <button class="btn danger" style="float:right" onclick="del(\'reminders\','+i+')">মুছুন</button></div>').join(''):'<div class="empty">কোনো রিমাইন্ডার নেই।</div>';
+options();save();
+}
+function del(group,i){if(confirm('এই তথ্যটি মুছে ফেলবেন?')){db[group].splice(i,1);render()}}
+document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));}));
+function bind(id,group,transform){document.getElementById(id).addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target).entries());if(transform)transform(d);db[group].push(d);e.target.reset();render();alert('তথ্য সফলভাবে সংরক্ষণ হয়েছে।')})}
+bind('cattleForm','cattle',d=>{if(db.cattle.some(c=>c.id===d.id))throw new Error('এই আইডি আগে ব্যবহার হয়েছে')});
+bind('feedForm','feed');bind('healthForm','health');bind('moneyForm','money');bind('reminderForm','reminders');
+render();
+</script></body></html>
