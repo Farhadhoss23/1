@@ -6,7 +6,7 @@
   const nav=document.getElementById('tabs'), feedSection=document.getElementById('feed');
   if(!nav||!feedSection)return;
   const tab=document.createElement('button'); tab.type='button'; tab.dataset.tab='weight'; tab.textContent='ওজন';
-  nav.insertBefore(tab,feedSection.previousElementSibling);
+  nav.insertBefore(tab,nav.querySelector('[data-tab="feed"]'));
   const section=document.createElement('section'); section.id='weight'; section.className='view hidden';
   section.innerHTML='<div class="panel"><h2>গরুর ওজনের নতুন রেকর্ড</h2><form id="weightForm"><div class="fields"><div><label>গরু *</label><select name="cattle" class="cattleOptions" required></select></div><div><label>ওজনের তারিখ *</label><input name="date" type="date" required></div><div><label>বর্তমান ওজন (কেজি) *</label><input name="weight" type="number" min="0.1" step="0.1" required placeholder="যেমন: ১৯০"></div></div><div style="margin-bottom:12px"><label>নোট (ঐচ্ছিক)</label><input name="note" placeholder="যেমন: সকালে খাবারের আগে ওজন"></div><button class="btn">ওজন সংরক্ষণ করুন</button></form></div><div class="panel"><h2>ওজন বৃদ্ধির ইতিহাস</h2><div id="weightList" class="tablewrap"></div></div>';
   feedSection.parentNode.insertBefore(section,feedSection);
