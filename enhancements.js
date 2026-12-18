@@ -1,6 +1,6 @@
 /* আদর্শ খামার ২.০: ওজনের ইতিহাস ও খাবারের সারাংশ */
 (function(){
-  if (!window.db || !window.render || !window.save) return;
+  if (typeof db === 'undefined' || typeof render !== 'function' || typeof save !== 'function') return;
   if (!Array.isArray(db.weightLogs)) db.weightLogs = [];
   save();
   const nav=document.getElementById('tabs'), feedSection=document.getElementById('feed');
