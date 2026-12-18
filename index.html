@@ -165,7 +165,7 @@ render();
     const email=document.getElementById('auth-email').value.trim();
     if(!email){say('আগে ইমেইল ঠিকানাটি লিখুন।');return;}
     say('পাসওয়ার্ড রিসেটের ইমেইল পাঠানো হচ্ছে…');
-    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:"https://farhadhoss23.github.io/1/"});
     say(error?'রিসেট ইমেইল পাঠানো যায়নি: '+error.message:'ইমেইল পাঠানোর অনুরোধ হয়েছে। ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।');
   });
   client.auth.onAuthStateChange(function(event,session){
