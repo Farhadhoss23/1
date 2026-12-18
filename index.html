@@ -12,8 +12,41 @@ main{max-width:1100px;margin:22px auto;padding:0 16px}.tabs{display:flex;gap:8px
 .panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 3px 14px #183b2410}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.stat{padding:16px;border-radius:14px;background:#f2f7f2;border:1px solid var(--line)}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:6px;color:var(--green)}
 h2{font-size:20px;margin:0 0 14px}h3{font-size:16px;margin:0 0 10px}.muted{color:var(--muted)}label{display:block;font-size:13px;color:var(--muted);margin:0 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8ce;border-radius:9px;font:inherit;background:white;color:var(--ink)}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px}.btn{border:0;border-radius:9px;background:var(--green);color:white;padding:11px 16px;font-weight:700;font:inherit;cursor:pointer}.btn.secondary{background:#edf4ee;color:var(--green);border:1px solid var(--line)}.btn.danger{background:#fff0f0;color:var(--red);border:1px solid #f0cccc}.actions{display:flex;gap:8px;flex-wrap:wrap}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--muted);background:#f8faf8}.empty{padding:22px;text-align:center;color:var(--muted)}.hidden{display:none!important}.notice{background:#fff8e6;border:1px solid #f0dfad;border-radius:12px;padding:12px;color:#69531c;font-size:13px;margin-top:12px}.pill{display:inline-block;background:#e9f4eb;color:var(--green);padding:3px 8px;border-radius:20px;font-size:12px}.foot{text-align:center;color:var(--muted);font-size:12px;padding:18px}
 @media(max-width:600px){header{padding:16px}.brand h1{font-size:18px}.panel{padding:14px}main{margin-top:14px}.stat strong{font-size:22px}}
-</style></head>
+</style>
+<style id="supabase-auth-gate-style">
+html.auth-lock body>header,html.auth-lock body>main{display:none!important}
+#supabase-auth-gate{display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#104d34,#176b45)}
+html.auth-lock #supabase-auth-gate{display:flex}
+#supabase-auth-gate .auth-card{width:min(100%,420px);background:#fff;border-radius:18px;padding:24px;box-shadow:0 12px 40px #0003}
+#supabase-auth-gate h2{color:#104d34;margin:0 0 8px}
+#supabase-auth-gate p{color:#68766d;line-height:1.6}
+#supabase-auth-gate label{display:block;margin:14px 0 5px}
+#supabase-auth-gate input{width:100%;padding:12px;border:1px solid #cbd8ce;border-radius:9px;font:inherit}
+#supabase-auth-gate button{width:100%;margin-top:14px}
+#supabase-auth-message{font-size:13px;white-space:pre-wrap;margin-top:12px}
+#auth-user-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#auth-user-bar button{padding:7px 10px}
+</style>
+<script>document.documentElement.classList.add('auth-lock')</script>
+</head>
 <body>
+<div id="supabase-auth-gate">
+  <div class="auth-card">
+    <div class="logo" style="margin-bottom:14px">আ</div>
+    <h2>আদর্শ খামার</h2>
+    <p>আপনার ইমেইল ও পাসওয়ার্ড দিয়ে প্রবেশ করুন।</p>
+    <form id="supabase-login-form">
+      <label for="auth-email">ইমেইল ঠিকানা</label>
+      <input id="auth-email" type="email" autocomplete="username" required placeholder="আপনার ইমেইল">
+      <label for="auth-password">পাসওয়ার্ড</label>
+      <input id="auth-password" type="password" autocomplete="current-password" required placeholder="পাসওয়ার্ড">
+      <button class="btn" type="submit">লগইন করুন</button>
+    </form>
+    <button class="btn secondary" id="auth-reset" type="button">পাসওয়ার্ড ভুলে গেছেন?</button>
+    <div id="supabase-auth-message" role="status"></div>
+  </div>
+</div>
+
 <header><div class="brand"><div class="logo">আ</div><div><h1>আদর্শ খামার</h1><small>খামার ব্যবস্থাপনা • মোঃ ফরহাদ হোসাইন</small></div></div><span class="pill">প্রথম সংস্করণ</span></header>
 <main>
 <nav class="tabs" id="tabs">
@@ -105,6 +138,50 @@ render();
    document.getElementById('weightForm').addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target).entries());const c=db.cattle.find(x=>x.id===d.cattle);if(!c){alert('আগে গরুর তালিকায় একটি গরু যোগ করুন।');return;}const previous=db.weightLogs.filter(x=>x.cattle===d.cattle).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];const previousWeight=previous?Number(previous.weight):Number(c.weight)||0;db.weightLogs.push({id:'w-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),cattle:d.cattle,date:d.date,weight:Number(d.weight),previousWeight,note:d.note||''});c.weight=String(d.weight);save();e.target.reset();render();alert('ওজনের রেকর্ড সংরক্ষণ হয়েছে।');});
   document.getElementById('weightList').addEventListener('click',e=>{const id=e.target&&e.target.dataset&&e.target.dataset.weightDelete;if(!id)return;if(confirm('এই ওজনের রেকর্ডটি মুছে ফেলবেন?')){db.weightLogs=db.weightLogs.filter(x=>x.id!==id);save();render();}});
   render();
+})();
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  const URL='https://itwmnfllqqvycofuvewp.supabase.co';
+  const KEY='sb_publishable_trOKARVbg1uzSQLwu75G6A_Hr4GbDKE';
+  const message=document.getElementById('supabase-auth-message');
+  const form=document.getElementById('supabase-login-form');
+  const reset=document.getElementById('auth-reset');
+  const say=(s)=>{message.textContent=s;};
+  if(!window.supabase||!window.supabase.createClient){say('লগইন সেবা লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।');return;}
+  const client=window.supabase.createClient(URL,KEY);
+  form.addEventListener('submit',async function(e){
+    e.preventDefault();
+    const email=document.getElementById('auth-email').value.trim();
+    const password=document.getElementById('auth-password').value;
+    say('লগইন করা হচ্ছে…');
+    const {error}=await client.auth.signInWithPassword({email,password});
+    if(error){say('লগইন হয়নি: '+error.message);return;}
+    say('সফল হয়েছে।');
+  });
+  reset.addEventListener('click',async function(){
+    const email=document.getElementById('auth-email').value.trim();
+    if(!email){say('আগে ইমেইল ঠিকানাটি লিখুন।');return;}
+    say('পাসওয়ার্ড রিসেটের ইমেইল পাঠানো হচ্ছে…');
+    const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    say(error?'রিসেট ইমেইল পাঠানো যায়নি: '+error.message:'ইমেইল পাঠানোর অনুরোধ হয়েছে। ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।');
+  });
+  client.auth.onAuthStateChange(function(event,session){
+    if(session){document.documentElement.classList.remove('auth-lock');}
+    else{document.documentElement.classList.add('auth-lock');}
+    if(event==='PASSWORD_RECOVERY'){
+      const newPassword=prompt('নতুন পাসওয়ার্ড লিখুন (কমপক্ষে ৬ অক্ষর):');
+      if(newPassword&&newPassword.length>=6){client.auth.updateUser({password:newPassword}).then(({error})=>alert(error?'পাসওয়ার্ড পরিবর্তন হয়নি: '+error.message:'পাসওয়ার্ড পরিবর্তন হয়েছে।'));}
+    }
+  });
+  client.auth.getSession().then(({data,error})=>{
+    if(error){say('সেশন যাচাই করা যায়নি: '+error.message);return;}
+    if(data.session)document.documentElement.classList.remove('auth-lock');
+    else document.documentElement.classList.add('auth-lock');
+  });
+  window.adorshoAuthClient=client;
 })();
 </script>
 </body></html>
