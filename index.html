@@ -246,11 +246,26 @@ render();
       return;
     }
     if(row&&validFarmData(row.data)){
-      try{localStorage.setItem(KEY+'.beforeCloud',JSON.stringify(db));}catch(e){}
-      db=row.data;
-      if(!Array.isArray(db.weightLogs))db.weightLogs=[];
-      render();
-      setCloudStatus('ক্লাউড থেকে আপনার সংরক্ষিত তথ্য লোড হয়েছে।');
+      const localSnapshot=JSON.stringify(db);
+      const cloudSnapshot=JSON.stringify(row.data);
+      try{localStorage.setItem(KEY+'.beforeCloud',localSnapshot);}catch(e){}
+      if(localSnapshot!==cloudSnapshot){
+        const useCloud=confirm('এই অ্যাকাউন্টে আগে ক্লাউডের তথ্য পাওয়া গেছে। OK চাপলে ক্লাউডের তথ্য এই ডিভাইসে আসবে; Cancel চাপলে এই ডিভাইসের বর্তমান তথ্য ক্লাউডে রাখা হবে। আপনার পছন্দমতো নির্বাচন করুন।');
+        if(useCloud){
+          db=row.data;
+          if(!Array.isArray(db.weightLogs))db.weightLogs=[];
+          render();
+          setCloudStatus('ক্লাউড থেকে আপনার সংরক্ষিত তথ্য লোড হয়েছে।');
+        }else{
+          try{await uploadFarmData(db);setCloudStatus('এই ডিভাইসের তথ্য ক্লাউডে সংরক্ষণ হয়েছে।');}
+          catch(e){setCloudStatus('ক্লাউডে সংরক্ষণ হয়নি। এই ডিভাইসের তথ্য অক্ষত আছে। '+(e.message||''));return;}
+        }
+      }else{
+        db=row.data;
+        if(!Array.isArray(db.weightLogs))db.weightLogs=[];
+        render();
+        setCloudStatus('ক্লাউডের তথ্যের সঙ্গে এই ডিভাইসের তথ্য মিলে গেছে।');
+      }
     }else{
       try{await uploadFarmData(db);setCloudStatus('এই ডিভাইসের বর্তমান তথ্য প্রথমবার ক্লাউডে সংরক্ষণ হয়েছে।');}
       catch(e){setCloudStatus('প্রথম ক্লাউড সংরক্ষণ হয়নি। তথ্য এই ডিভাইসে আছে। '+(e.message||''));return;}
