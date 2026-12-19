@@ -251,24 +251,35 @@ if(addHealthItem)addHealthItem.addEventListener('click',()=>{
  list.push(name);save();refreshHealthItemOptions(name);if(healthItemNewName)healthItemNewName.value='';if(healthItemAddArea)healthItemAddArea.style.display='none';
 });
 
+function renderMedicineCatalogList(){
+ const target=document.getElementById('medicineCatalogList');
+ if(!target)return;
+ if(!Array.isArray(db.medicineCatalog))db.medicineCatalog=[];
+ const rows=db.medicineCatalog.map(function(x,i){
+  return '<tr><td><input type="checkbox" data-order-index="'+i+'" aria-label="অর্ডারে যোগ করুন" style="width:auto;min-width:18px"></td><td>'+esc(x.stage||'—')+'</td><td>'+esc(x.medicine||'—')+'</td><td>'+esc(x.vaccine||'—')+'</td><td>'+esc(x.company||'—')+'</td><td>'+esc(x.form||'—')+'</td><td>'+esc(x.note||'—')+'</td><td><button class="btn danger" onclick="del(\\'medicineCatalog\\','+i+')">মুছুন</button></td></tr>';
+ });
+ target.innerHTML=table(['অর্ডার','পর্যায়','ওষুধ / ইনজেকশন','রোগ / টিকার নাম','কোম্পানি','ধরন','নোট',''],rows);
+}
 const medicineCatalogForm=document.getElementById('medicineCatalogForm');
 if(medicineCatalogForm)medicineCatalogForm.addEventListener('submit',function(e){
  e.preventDefault();
  const form=e.currentTarget;
  const d=Object.fromEntries(new FormData(form).entries());
- d.company=String(d.company||'').trim();
  const status=document.getElementById('medicineCatalogStatus');
  try{
   d.stage=String(d.stage||'').trim();d.medicine=String(d.medicine||'').trim();d.vaccine=String(d.vaccine||'').trim();d.company=String(d.company||'').trim();d.form=String(d.form||'').trim();d.note=String(d.note||'').trim();
-  if(d.medicine&&d.company){if(!Array.isArray(db.medicineNamesByCompany[d.company]))db.medicineNamesByCompany[d.company]=[];if(!db.medicineNamesByCompany[d.company].some(n=>n.toLowerCase()===d.medicine.toLowerCase()))db.medicineNamesByCompany[d.company].push(d.medicine);}
-  if(!d.stage||(!d.medicine&&!d.vaccine)){if(status)status.textContent='পর্যায় নির্বাচন করুন এবং ওষুধ অথবা টিকার নাম দিন।';return;}
+  if(!d.stage){if(status)status.textContent='আগে পর্যায় / বিভাগ নির্বাচন করুন।';return;}
+  if(d.medicine==='__other__'||d.vaccine==='__other__'||d.company==='__other__'){if(status)status.textContent='নতুন নাম যোগ করার ঘর থেকে নামটি আগে তালিকায় যোগ করে তারপর নির্বাচন করুন।';return;}
+  if(!d.medicine&&!d.vaccine){if(status)status.textContent='একটি ওষুধ অথবা টিকার নাম নির্বাচন করুন।';return;}
+  if(!db.medicineNamesByCompany||typeof db.medicineNamesByCompany!=='object'||Array.isArray(db.medicineNamesByCompany))db.medicineNamesByCompany={};
+  if(d.medicine&&d.company){if(!Array.isArray(db.medicineNamesByCompany[d.company]))db.medicineNamesByCompany[d.company]=[];if(!db.medicineNamesByCompany[d.company].some(n=>String(n).toLowerCase()===d.medicine.toLowerCase()))db.medicineNamesByCompany[d.company].push(d.medicine);}
   if(!Array.isArray(db.medicineCatalog))db.medicineCatalog=[];
   db.medicineCatalog.push(d);
   save();
+  renderMedicineCatalogList();
   form.reset();
   if(typeof renderCompanyMedicineNames==='function')renderCompanyMedicineNames();
-  render();
-  if(status)status.textContent='ওষুধের তথ্য সফলভাবে সংরক্ষিত হয়েছে। নিচের তালিকায় দেখুন।';
+  if(status)status.textContent='তথ্য যোগ হয়েছে। নিচের তালিকায় দেখা যাচ্ছে। অর্ডারের জন্য পাশে টিক দিন।';
  }catch(err){if(status)status.textContent='তথ্য সংরক্ষণ হয়নি: '+(err&&err.message?err.message:'আবার চেষ্টা করুন।');}
 });
 render();
