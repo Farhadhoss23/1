@@ -48,10 +48,10 @@ html.auth-lock #supabase-auth-gate{display:flex}
   </div>
 </div>
 
-<header><div class="brand"><div class="logo">আ</div><div><h1>আদর্শ খামার</h1><small>খামার ব্যবস্থাপনা • মোঃ ফরহাদ হোসাইন</small></div></div><div id="auth-user-bar"><span class="pill">প্রথম সংস্করণ</span><button class="btn secondary" id="auth-logout" type="button">লগআউট</button></div></header>
+<header><div class="brand"><button class="logo" id="headerLogoButton" type="button" aria-label="লোগো ও সেটিংস"><img id="headerLogoImage" alt="আদর্শ খামারের লোগো" style="display:none;width:100%;height:100%;object-fit:contain;border-radius:12px"><span id="headerLogoText">আ</span></button><div><h1>আদর্শ খামার</h1><small>খামার ব্যবস্থাপনা • মোঃ ফরহাদ হোসাইন</small></div></div><div id="auth-user-bar"><span class="pill">প্রথম সংস্করণ</span><button class="btn secondary" id="auth-logout" type="button">লগআউট</button></div></header>
 <main>
 <nav class="tabs" id="tabs">
-<button class="active" data-tab="home">ড্যাশবোর্ড</button><button data-tab="cattle">গরুর তালিকা</button><button data-tab="feed">খাবার</button><button data-tab="health">চিকিৎসা</button><button data-tab="money">আয়-ব্যয়</button><button data-tab="reminders">রিমাইন্ডার</button><button data-tab="profitloss">লাভ-লোকসান</button>
+<button class="active" data-tab="home">ড্যাশবোর্ড</button><button data-tab="cattle">গরুর তালিকা</button><button data-tab="feed">খাবার</button><button data-tab="health">চিকিৎসা</button><button data-tab="money">আয়-ব্যয়</button><button data-tab="reminders">রিমাইন্ডার</button><button data-tab="profitloss">লাভ-লোকসান</button><button data-tab="settings">সেটিংস</button>
 </nav>
 <section id="home" class="view">
 <div class="grid" id="stats"></div>
@@ -71,6 +71,7 @@ html.auth-lock #supabase-auth-gate{display:flex}
 <section id="reminders" class="view hidden"><div class="panel"><h2>নতুন রিমাইন্ডার</h2><form id="reminderForm"><div class="fields"><div><label>কাজের নাম *</label><input name="title" required placeholder="যেমন: টিকা দেওয়া"></div><div><label>গরু</label><select name="cattle" class="cattleOptions"></select></div><div><label>তারিখ *</label><input name="date" type="date" required></div></div><button class="btn">রিমাইন্ডার যোগ করুন</button></form></div><div class="panel"><h2>রিমাইন্ডারের তালিকা</h2><div id="reminderList"></div></div></section>
 <section id="profitloss" class="view hidden"><div class="panel"><h2>সকল গরুর সম্মিলিত হিসাব</h2><p class="muted">গরুর সংখ্যা নির্দিষ্ট নয়। তালিকায় যত গরু যোগ করবেন, হিসাব স্বয়ংক্রিয়ভাবে সবগুলোর জন্য হবে।</p><div class="grid" id="profitStats"></div></div><div class="panel"><h2>প্রতিটি গরুর হিসাব</h2><div id="profitCattleList"></div></div><div class="notice">প্রতি গরুর লাভ/লোকসানে ক্রয়মূল্য, খাবার ও চিকিৎসার খরচ ধরা হয়েছে। আয়-ব্যয়ের খাতায় শ্রমিক, সেড, বিদ্যুৎ, পানি, পরিবহন ইত্যাদি ব্যয় লিখলে তা “অন্যান্য খামার ব্যয়” হিসেবে যোগ হবে এবং আনুমানিক নিট ফল থেকে বাদ যাবে। খাবার/চিকিৎসা/গরু ক্রয়-বিক্রির খরচ এখানে আবার লিখবেন না—সেগুলো সংশ্লিষ্ট পাতায় আলাদাভাবে হিসাব হয়, নইলে দ্বিগুণ গণনা হতে পারে। অবিক্রিত গরুর খরচ বিনিয়োগ, লোকসান নয়। ওজন বৃদ্ধি = বর্তমান ওজন − কেনার সময়ের ওজন। দৈনিক গড় খাবার খরচ = কেনার তারিখ থেকে আজ পর্যন্ত মোট খাবার খরচ ÷ দিনসংখ্যা; এটি একটি গড় অনুমান। অবিক্রিত গরুর সম্ভাব্য লাভ দেখতে গরুর তথ্য সম্পাদনায় সম্ভাব্য বিক্রয়মূল্য লিখুন—এটি প্রকৃত লাভ নয়, শুধু অনুমান।</div></section>
 <div class="foot">আদর্শ খামার • সংস্করণ ১.০ • তথ্য আপনার ডিভাইসে সংরক্ষিত</div>
+<section id="settings" class="view hidden"><div class="panel"><h2>আদর্শ খামারের লোগো সেটিংস</h2><p class="muted">আপনার মোবাইল থেকে আগে তৈরি করা লোগো নির্বাচন করুন। সেটি এই ডিভাইসে সংরক্ষিত থাকবে এবং উপরের শিরোনামে দেখা যাবে।</p><label for="farmLogoUpload">লোগো ছবি নির্বাচন করুন</label><input id="farmLogoUpload" type="file" accept="image/*"><div style="margin:14px 0"><img id="farmLogoPreview" alt="লোগো প্রিভিউ" style="display:none;max-width:180px;max-height:180px;object-fit:contain;border:1px solid var(--line);border-radius:12px;padding:8px"></div><button class="btn" id="saveFarmLogo" type="button" disabled>লোগো সংরক্ষণ করুন</button> <button class="btn secondary" id="removeFarmLogo" type="button">লোগো সরান</button><p id="farmLogoMessage" class="muted" role="status">লোগো নির্বাচন করে সংরক্ষণ করুন।</p></div></section>
 </main>
 <script>
 const KEY='adorshoKhamar.v1';
@@ -347,6 +348,19 @@ function showCattleEdit(index){
   const previous=db.weightLogs.filter(function(x){return x.cattle===c.id}).sort(function(a,b){return (b.date||'').localeCompare(a.date||'')})[0];const previousWeight=previous?Number(previous.weight):Number(c.weight)||0;db.weightLogs.push({id:'w-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),cattle:c.id,date:today(),weight:kg.toFixed(1),previousWeight:previousWeight,note:'ফিতা দিয়ে আনুমানিক ওজন (বুক '+girth.value+' ইঞ্চি, দৈর্ঘ্য '+length.value+' ইঞ্চি)'});
   save();render();alert('আনুমানিক ওজন গরুর বর্তমান ওজন ও ওজনের ইতিহাসে সংরক্ষণ হয়েছে।');
  });
+})();
+</script>
+<script>
+(function(){
+ const KEY='adorshoKhamar.headerLogo.v1';
+ const button=document.getElementById('headerLogoButton'), image=document.getElementById('headerLogoImage'), textNode=document.getElementById('headerLogoText');
+ const upload=document.getElementById('farmLogoUpload'), preview=document.getElementById('farmLogoPreview'), save=document.getElementById('saveFarmLogo'), remove=document.getElementById('removeFarmLogo'), msg=document.getElementById('farmLogoMessage');
+ function apply(src){if(src){image.src=src;image.style.display='block';textNode.style.display='none';}else{image.removeAttribute('src');image.style.display='none';textNode.style.display='grid';}}
+ try{apply(localStorage.getItem(KEY));}catch(e){}
+ if(button)button.addEventListener('click',function(){const tab=document.querySelector('#tabs [data-tab="settings"]');if(tab)tab.click();});
+ if(upload)upload.addEventListener('change',function(){const file=upload.files&&upload.files[0];if(!file)return;if(!file.type.startsWith('image/')){msg.textContent='একটি ছবি নির্বাচন করুন।';return;}const reader=new FileReader();reader.onload=function(){const img=new Image();img.onload=function(){const canvas=document.createElement('canvas');const scale=Math.min(1,600/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/jpeg',0.78);preview.src=data;preview.style.display='block';save.dataset.logo=data;save.disabled=false;msg.textContent='প্রিভিউ ঠিক থাকলে লোগো সংরক্ষণ করুন।';};img.onerror=function(){msg.textContent='ছবিটি পড়া যায়নি। অন্য ছবি চেষ্টা করুন।';};img.src=reader.result;};reader.readAsDataURL(file);});
+ if(save)save.addEventListener('click',function(){const data=save.dataset.logo;if(!data)return;try{localStorage.setItem(KEY,data);apply(data);msg.textContent='লোগো সংরক্ষিত হয়েছে এবং শিরোনামে দেখা যাচ্ছে।';save.disabled=true;}catch(e){msg.textContent='এই ডিভাইসের ব্রাউজার স্টোরেজ পূর্ণ। ছোট সাইজের ছবি দিয়ে চেষ্টা করুন।';}});
+ if(remove)remove.addEventListener('click',function(){try{localStorage.removeItem(KEY);apply('');preview.removeAttribute('src');preview.style.display='none';upload.value='';save.disabled=true;delete save.dataset.logo;msg.textContent='লোগো সরানো হয়েছে।';}catch(e){msg.textContent='লোগো সরানো যায়নি।';}});
 })();
 </script>
 </body></html>
