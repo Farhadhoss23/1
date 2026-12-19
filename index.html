@@ -574,6 +574,8 @@ function shareMedicineOrder(){
   take.onclick=function(){if(!stream||!video.videoWidth)return;canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d').drawImage(video,0,0);const image=canvas.toDataURL('image/jpeg',0.85);result.innerHTML='ছবি নেওয়া হয়েছে। <img alt="স্ক্যান করা গরু" src="'+image+'" style="display:block;width:100%;max-height:220px;object-fit:contain;margin-top:8px;border-radius:8px"><p>আদর্শ খামারের নিজস্ব AI মডেল এখনো যুক্ত হয়নি, তাই এই ছবি থেকে এখানে ওজন দেখানো যাচ্ছে না। বাংলাদেশে ApS Cattle Weight অ্যাপ এক পাশের পরিষ্কার ছবি ও প্রিন্ট করা ArUco রেফারেন্স মার্কার দিয়ে ওজন অনুমান করে।</p><p><a href="https://play.google.com/store/apps/details?id=com.pranisheba.apsCattleWeight" target="_blank" rel="noopener">ApS Cattle Weight অ্যাপটি দেখুন</a></p>';};
   stop.onclick=stopCamera;
   panel.querySelector('#marketScanClose').onclick=async()=>{await stopCamera();modal.remove();};
+  // Open the rear camera immediately when the user enters Market Scan.
+  start.click();
  });
 })();
 </script>
