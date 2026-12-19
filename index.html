@@ -55,7 +55,7 @@ html.auth-lock #supabase-auth-gate{display:flex}
 <section id="home" class="view">
 <div class="grid" id="stats"></div>
 <div class="panel"><h2>সাম্প্রতিক কার্যক্রম</h2><div id="recent" class="muted">এখনো কোনো তথ্য যোগ করা হয়নি।</div></div>
-<div class="notice">তথ্য এই ডিভাইসের ব্রাউজারে সংরক্ষিত হচ্ছে। ব্রাউজারের ডেটা মুছে ফেললে তথ্য হারাতে পারে। আপাতত নিয়মিত ব্যাকআপ রাখুন।</div>
+<div class="notice" id="cloud-status">তথ্য আপাতত এই ডিভাইসের ব্রাউজারে সংরক্ষিত হচ্ছে। ক্লাউড সংরক্ষণ চালু হলে এখানে অবস্থা দেখাবে। নিয়মিত ব্যাকআপ রাখুন।</div>
 <div class="panel"><h2>তথ্যের ব্যাকআপ</h2><p class="muted">আপনার গরু, খাবার, চিকিৎসা, আয়-ব্যয় ও রিমাইন্ডারের তথ্য একটি ফাইলে সংরক্ষণ করুন।</p><div class="actions"><button class="btn" type="button" onclick="backupData()">ব্যাকআপ ডাউনলোড</button><button class="btn secondary" type="button" onclick="document.getElementById('restoreFile').click()">ব্যাকআপ ফিরিয়ে আনুন</button><input id="restoreFile" type="file" accept="application/json,.json" class="hidden"></div><p class="muted" style="font-size:12px;margin-top:10px">ব্যাকআপ ফাইলটি মোবাইলে নিরাপদ স্থানে রাখুন। ফিরিয়ে আনার সময় বর্তমান তথ্য প্রতিস্থাপিত হবে।</p></div>
 <div class="panel"><h2>ডিজাইনের ব্যাকআপ</h2><p class="muted">অ্যাপের বর্তমান রং, লেখা ও সাজানোর ডিজাইন আলাদা ফাইলে সংরক্ষণ করুন। পরে সেই ফাইল দিয়ে ডিজাইন ফিরিয়ে আনতে পারবেন।</p><div class="actions"><button class="btn" type="button" onclick="backupDesign()">ডিজাইন ব্যাকআপ ডাউনলোড</button><button class="btn secondary" type="button" onclick="document.getElementById('restoreDesignFile').click()">ডিজাইন ফিরিয়ে আনুন</button><input id="restoreDesignFile" type="file" accept="application/json,.json" class="hidden"></div><p class="muted" style="font-size:12px;margin-top:10px">এটি শুধু ডিজাইনের ফাইল; গরু ও হিসাবের তথ্য আলাদা ব্যাকআপে থাকবে।</p></div>
 </section>
@@ -74,7 +74,7 @@ html.auth-lock #supabase-auth-gate{display:flex}
 const KEY='adorshoKhamar.v1';
 const blank={cattle:[{id:'গরু-০০১',name:'শাহীওয়াল',breed:'শাহীওয়াল',sex:'ষাঁড়',age:'১৮',weight:'১৮০',price:'৬১০০০',date:'2026-11-10',color:'লাল',status:'সুস্থ'}],feed:[],health:[],money:[],reminders:[]};
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||blank}catch(e){db=blank}
-const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));if(typeof window.adorshoQueueCloudSave==='function')window.adorshoQueueCloudSave(db)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const taka=n=>'৳ '+(Number(n)||0).toLocaleString('bn-BD');
 const today=()=>new Date().toISOString().slice(0,10);
@@ -176,6 +176,9 @@ render();
     say(error?'রিসেট ইমেইল পাঠানো যায়নি: '+error.message:'ইমেইল পাঠানোর অনুরোধ হয়েছে। ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।');
   });
   client.auth.onAuthStateChange(function(event,session){
+    if(session){loadFarmCloud().catch(e=>setCloudStatus('ক্লাউড লোড হয়নি: '+(e.message||'অজানা সমস্যা')));}
+    else{cloudReady=false;clearTimeout(cloudTimer);}
+
     if(session){document.documentElement.classList.remove('auth-lock');if(logout)logout.hidden=false;}
     else{document.documentElement.classList.add('auth-lock');if(logout)logout.hidden=true;}
     if(event==='PASSWORD_RECOVERY'){
@@ -203,7 +206,58 @@ render();
     if(data.session){document.documentElement.classList.remove('auth-lock');if(logout)logout.hidden=false;}
     else{document.documentElement.classList.add('auth-lock');if(logout)logout.hidden=true;}
   });
-  window.adorshoAuthClient=client;
+  // Cloud sync is enabled only after the secure table is created using supabase-setup.sql.
+  let cloudReady=false, cloudTimer=null, cloudBusy=false, cloudAgain=false;
+  const cloudStatus=document.getElementById('cloud-status');
+  const setCloudStatus=(s)=>{if(cloudStatus)cloudStatus.textContent=s;};
+  function validFarmData(data){
+    return !!data && ['cattle','feed','health','money','reminders'].every(k=>Array.isArray(data[k])) &&
+      (data.weightLogs===undefined || Array.isArray(data.weightLogs));
+  }
+  async function uploadFarmData(data){
+    const {data:userData,error:userError}=await client.auth.getUser();
+    if(userError||!userData.user)throw userError||new Error('লগইন সেশন পাওয়া যায়নি।');
+    const payload={user_id:userData.user.id,data,updated_at:new Date().toISOString()};
+    const {error}=await client.from('farm_data').upsert(payload,{onConflict:'user_id'});
+    if(error)throw error;
+  }
+  async function syncCloudNow(data){
+    if(!cloudReady||cloudBusy)return;
+    cloudBusy=true;
+    try{await uploadFarmData(data);setCloudStatus('ক্লাউডে তথ্য সংরক্ষিত হয়েছে। এই অ্যাকাউন্টে লগইন করলে অন্য ডিভাইস থেকেও তথ্য পাওয়া যাবে।');}
+    catch(e){setCloudStatus('ক্লাউডে সংরক্ষণ হয়নি। এই ডিভাইসে তথ্য আছে; ব্যাকআপ রাখুন। বিস্তারিত: '+(e.message||'অজানা সমস্যা'));}
+    finally{cloudBusy=false;if(cloudAgain){cloudAgain=false;syncCloudNow(window.adorshoCurrentData||data);}}
+  }
+  window.adorshoQueueCloudSave=function(data){
+    window.adorshoCurrentData=data;
+    if(!cloudReady)return;
+    if(cloudBusy){cloudAgain=true;return;}
+    clearTimeout(cloudTimer);
+    cloudTimer=setTimeout(()=>syncCloudNow(data),900);
+  };
+  async function loadFarmCloud(){
+    cloudReady=false;
+    setCloudStatus('ক্লাউডের তথ্য যাচাই করা হচ্ছে…');
+    const {data:userData,error:userError}=await client.auth.getUser();
+    if(userError||!userData.user){setCloudStatus('লগইন সেশন যাচাই করা যায়নি।');return;}
+    const {data:row,error}=await client.from('farm_data').select('data,updated_at').eq('user_id',userData.user.id).maybeSingle();
+    if(error){
+      setCloudStatus('ক্লাউড টেবিল এখনো প্রস্তুত নয় অথবা অনুমতি সমস্যা আছে। তথ্য এই ডিভাইসে নিরাপদে আছে।');
+      return;
+    }
+    if(row&&validFarmData(row.data)){
+      try{localStorage.setItem(KEY+'.beforeCloud',JSON.stringify(db));}catch(e){}
+      db=row.data;
+      if(!Array.isArray(db.weightLogs))db.weightLogs=[];
+      render();
+      setCloudStatus('ক্লাউড থেকে আপনার সংরক্ষিত তথ্য লোড হয়েছে।');
+    }else{
+      try{await uploadFarmData(db);setCloudStatus('এই ডিভাইসের বর্তমান তথ্য প্রথমবার ক্লাউডে সংরক্ষণ হয়েছে।');}
+      catch(e){setCloudStatus('প্রথম ক্লাউড সংরক্ষণ হয়নি। তথ্য এই ডিভাইসে আছে। '+(e.message||''));return;}
+    }
+    cloudReady=true;
+  }
+    window.adorshoAuthClient=client;
 })();
 </script>
 </body></html>
