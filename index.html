@@ -82,6 +82,9 @@ const defaultMedicineCompanies=['ACI Limited / ACI Animal Health','ACME Laborato
 if(!Array.isArray(db.medicineCompanies))db.medicineCompanies=defaultMedicineCompanies.slice();
 if(!Array.isArray(db.medicineNames))db.medicineNames=[];
 if(!Array.isArray(db.vaccineNames))db.vaccineNames=[];
+// রোগের নামগুলো টিকার নামের একই নির্বাচন তালিকায় রাখা হলো—এগুলো রোগের নাম, টিকার নাম নয়।
+const vaccineDiseaseNames=['ক্ষুরা রোগ','রানীক্ষেত রোগ','পাতলা পায়খানা রোগ','গলাফুলা রোগ','বাদলা রোগ','তড়কা রোগ','লাম্পি স্কিন ডিজিজ','জলাতঙ্ক রোগ','ব্রুসেলোসিস','পি পি আর (PPR)'];
+vaccineDiseaseNames.forEach(name=>{if(!db.vaccineNames.some(x=>String(x).toLowerCase()===name.toLowerCase()))db.vaccineNames.push(name);});
 if(!db.medicineNamesByCompany||typeof db.medicineNamesByCompany!=='object'||Array.isArray(db.medicineNamesByCompany))db.medicineNamesByCompany={};
 // কোম্পানি অনুযায়ী আলাদা নামের তালিকা; ব্যবহারকারীর আগের নামগুলোও অক্ষত থাকবে।
 const companySeed={
