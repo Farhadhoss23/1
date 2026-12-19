@@ -86,7 +86,7 @@ if(!db.medicineNamesByCompany||typeof db.medicineNamesByCompany!=='object'||Arra
 // কোম্পানি অনুযায়ী আলাদা নামের তালিকা; ব্যবহারকারীর আগের নামগুলোও অক্ষত থাকবে।
 const companySeed={
  'ACI Limited / ACI Animal Health':['লিভারটনিক ইনজেকশন (এসিআই)'],
- 'Renata PLC / Renata Animal Health':['ক্যাটাফস (রেনিটা)','Alluren Powder','Anorexon DS Bolus','Anorexon Tab.','Avinex Powder','B-REN','Cal-D-Mag Inj.','Calboost Gel','Enrocin Liquid','Febenazol Bolus','Ferro Plus Liquid','Fevenil Inj.','Flumixine Inj.','Gentaren Inj.','Gonasyl Inj.','Pyralgin-Vet Powder','Renaflox Bolus','Renacef 1G Inj.','Renacef 2G Inj.','Renacin Inj.','Renadex Tablet','Renaflor Vet Liquid','Renaflox Inj.','Renagest Liquid','Renaliv Liquid','Renamox 1G Inj.','Renamox 2G Inj.','Renamox Powder','Renamox Tab.','Renamycin AF Tablet','Renasol AD3E Inj.','Renasol AD3E Liquid','Renatrim Bolus','Renatrim Vet Suspension','Stomavet Plus Powder','Stomavet Powder','Streptopen 2.5G Inj.','Sulpha-3 Bolus','Ticknil Inj.','Vitaphos Inj.','Zerobloat']
+ 'Renata PLC / Renata Animal Health':['ক্যাটাফস','Alluren Powder','Anorexon DS Bolus','Anorexon Tab.','Avinex Powder','B-REN','Cal-D-Mag Inj.','Calboost Gel','Enrocin Liquid','Febenazol Bolus','Ferro Plus Liquid','Fevenil Inj.','Flumixine Inj.','Gentaren Inj.','Gonasyl Inj.','Pyralgin-Vet Powder','Renaflox Bolus','Renacef 1G Inj.','Renacef 2G Inj.','Renacin Inj.','Renadex Tablet','Renaflor Vet Liquid','Renaflox Inj.','Renagest Liquid','Renaliv Liquid','Renamox 1G Inj.','Renamox 2G Inj.','Renamox Powder','Renamox Tab.','Renamycin AF Tablet','Renasol AD3E Inj.','Renasol AD3E Liquid','Renatrim Bolus','Renatrim Vet Suspension','Stomavet Plus Powder','Stomavet Powder','Streptopen 2.5G Inj.','Sulpha-3 Bolus','Ticknil Inj.','Vitaphos Inj.','Zerobloat']
 };
 Object.entries(companySeed).forEach(([company,names])=>{
  const key=db.medicineCompanies.find(x=>x.toLowerCase().includes(company.split(' / ')[0].toLowerCase()))||company;
@@ -97,6 +97,8 @@ Object.entries(db.medicineCatalog||[]).forEach(x=>{const item=x[1],company=Strin
  // Starter veterinary medicine names requested for the selectable medicine list.
 const starterMedicineNames=['ই মেকটিন প্লাস ভেট','হেফাভিটা রুচি','লিভারটনিক ইনজেকশন (এসিআই)','এমাইনোভেট প্লাস','ক্যাটাফস (রেনিটা)','রেনসল্ট এডি৩'];
 starterMedicineNames.forEach(name=>{if(!db.medicineNames.some(x=>String(x).trim().toLowerCase()===name.toLowerCase()))db.medicineNames.push(name);});
+// কোম্পানির নাম ওষুধের নামের ঘরে দেখাব না; শুধু পণ্যের নাম থাকবে।
+db.medicineNames=db.medicineNames.map(n=>String(n).trim()==='ক্যাটাফস (রেনিটা)'?'ক্যাটাফস':n).filter((n,i,a)=>a.findIndex(x=>String(x).toLowerCase()===String(n).toLowerCase())===i);
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));if(typeof window.adorshoQueueCloudSave==='function')window.adorshoQueueCloudSave(db)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const taka=n=>'৳ '+(Number(n)||0).toLocaleString('bn-BD');
