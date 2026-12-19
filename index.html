@@ -121,11 +121,19 @@ const banglaMedicineName=name=>medicineBanglaNames[String(name||'').trim()]||Str
 db.medicineNames=db.medicineNames.map(banglaMedicineName).filter((n,i,a)=>n&&a.findIndex(x=>x.toLowerCase()===n.toLowerCase())===i);
 Object.keys(db.medicineNamesByCompany||{}).forEach(k=>{db.medicineNamesByCompany[k]=(db.medicineNamesByCompany[k]||[]).map(banglaMedicineName).filter((n,i,a)=>n&&a.findIndex(x=>x.toLowerCase()===n.toLowerCase())===i);});
 Object.values(db.medicineCatalog||{}).forEach(item=>{if(item&&item.medicine)item.medicine=banglaMedicineName(item.medicine);});
-// ব্যবহারকারীর দেওয়া ছয়টি উদাহরণ নাম মূল নির্বাচনী তালিকা থেকে বাদ রাখা হবে।
-const exampleMedicineNames=new Set(['ই মেকটিন প্লাস ভেট','হেফাভিটা রুচি','লিভারটনিক ইনজেকশন','লিভারটনিক ইনজেকশন (এসিআই)','এমাইনোভেট প্লাস','ক্যাটাফস','ক্যাটাফস (রেনিটা)','রেনসল্ট এডি৩'].map(x=>x.toLowerCase()));
-db.medicineNames=db.medicineNames.filter(n=>!exampleMedicineNames.has(String(n).trim().toLowerCase()));
-Object.keys(db.medicineNamesByCompany||{}).forEach(k=>{db.medicineNamesByCompany[k]=(db.medicineNamesByCompany[k]||[]).filter(n=>!exampleMedicineNames.has(String(n).trim().toLowerCase()));});
-db.medicineCatalog=(db.medicineCatalog||[]).filter(item=>!item||!exampleMedicineNames.has(String(item.medicine||'').trim().toLowerCase()));
+// ব্যবহারকারীর দেওয়া উদাহরণ ওষুধগুলোও নির্বাচনী তালিকায় থাকবে।
+const userProvidedMedicineNames=['ই মেকটিন প্লাস ভেট','হেফাভিটা রুচি','লিভারটনিক ইনজেকশন','এমাইনোভেট প্লাস','ক্যাটাফস','রেনসল্ট এডি৩'];
+userProvidedMedicineNames.forEach(name=>{if(!db.medicineNames.some(x=>String(x).trim().toLowerCase()===name.toLowerCase()))db.medicineNames.push(name);});
+const userKnownCompanyMedicines={
+ 'ACI Limited / ACI Animal Health':['লিভারটনিক ইনজেকশন'],
+ 'Renata PLC / Renata Animal Health':['ক্যাটাফস']
+};
+Object.entries(userKnownCompanyMedicines).forEach(([company,names])=>{
+ const key=db.medicineCompanies.find(x=>x.toLowerCase().includes(company.split(' / ')[0].toLowerCase()))||company;
+ if(!Array.isArray(db.medicineNamesByCompany[key]))db.medicineNamesByCompany[key]=[];
+ names.forEach(name=>{if(!db.medicineNamesByCompany[key].some(x=>String(x).toLowerCase()===name.toLowerCase()))db.medicineNamesByCompany[key].push(name);});
+});
+
 
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));if(typeof window.adorshoQueueCloudSave==='function')window.adorshoQueueCloudSave(db)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
