@@ -172,8 +172,23 @@ render();
     if(session){document.documentElement.classList.remove('auth-lock');}
     else{document.documentElement.classList.add('auth-lock');}
     if(event==='PASSWORD_RECOVERY'){
-      const newPassword=prompt('নতুন পাসওয়ার্ড লিখুন (কমপক্ষে ৬ অক্ষর):');
-      if(newPassword&&newPassword.length>=6){client.auth.updateUser({password:newPassword}).then(({error})=>alert(error?'পাসওয়ার্ড পরিবর্তন হয়নি: '+error.message:'পাসওয়ার্ড পরিবর্তন হয়েছে।'));}
+      document.documentElement.classList.add('auth-lock');
+      const card=document.querySelector('#supabase-auth-gate .auth-card');
+      card.innerHTML='<div class="logo" style="margin-bottom:14px">আ</div><h2>নতুন পাসওয়ার্ড সেট করুন</h2><p>নতুন পাসওয়ার্ডটি দুইবার লিখুন। কমপক্ষে ৬ অক্ষর হতে হবে।</p><form id="auth-new-password-form"><label for="auth-new-password">নতুন পাসওয়ার্ড</label><input id="auth-new-password" type="password" minlength="6" autocomplete="new-password" required><label for="auth-confirm-password">পাসওয়ার্ড আবার লিখুন</label><input id="auth-confirm-password" type="password" minlength="6" autocomplete="new-password" required><button class="btn" type="submit">পাসওয়ার্ড সংরক্ষণ করুন</button></form><div id="supabase-auth-message" role="status"></div>';
+      const nextForm=document.getElementById('auth-new-password-form');
+      nextForm.addEventListener('submit',async function(e){
+        e.preventDefault();
+        const p=document.getElementById('auth-new-password').value;
+        const confirmPassword=document.getElementById('auth-confirm-password').value;
+        const status=document.getElementById('supabase-auth-message');
+        if(p.length<6){status.textContent='পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।';return;}
+        if(p!==confirmPassword){status.textContent='দুটি পাসওয়ার্ড এক নয়। আবার লিখুন।';return;}
+        status.textContent='পাসওয়ার্ড সংরক্ষণ হচ্ছে…';
+        const {error}=await client.auth.updateUser({password:p});
+        if(error){status.textContent='পাসওয়ার্ড পরিবর্তন হয়নি: '+error.message;return;}
+        status.textContent='পাসওয়ার্ড পরিবর্তন হয়েছে। এখন অ্যাপে প্রবেশ করা যাচ্ছে…';
+        document.documentElement.classList.remove('auth-lock');
+      });
     }
   });
   client.auth.getSession().then(({data,error})=>{
