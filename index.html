@@ -85,8 +85,8 @@ if(!Array.isArray(db.vaccineNames))db.vaccineNames=[];
 if(!db.medicineNamesByCompany||typeof db.medicineNamesByCompany!=='object'||Array.isArray(db.medicineNamesByCompany))db.medicineNamesByCompany={};
 // কোম্পানি অনুযায়ী আলাদা নামের তালিকা; ব্যবহারকারীর আগের নামগুলোও অক্ষত থাকবে।
 const companySeed={
- 'ACI Limited / ACI Animal Health':['লিভারটনিক ইনজেকশন (এসিআই)'],
- 'Renata PLC / Renata Animal Health':['ক্যাটাফস','Alluren Powder','Anorexon DS Bolus','Anorexon Tab.','Avinex Powder','B-REN','Cal-D-Mag Inj.','Calboost Gel','Enrocin Liquid','Febenazol Bolus','Ferro Plus Liquid','Fevenil Inj.','Flumixine Inj.','Gentaren Inj.','Gonasyl Inj.','Pyralgin-Vet Powder','Renaflox Bolus','Renacef 1G Inj.','Renacef 2G Inj.','Renacin Inj.','Renadex Tablet','Renaflor Vet Liquid','Renaflox Inj.','Renagest Liquid','Renaliv Liquid','Renamox 1G Inj.','Renamox 2G Inj.','Renamox Powder','Renamox Tab.','Renamycin AF Tablet','Renasol AD3E Inj.','Renasol AD3E Liquid','Renatrim Bolus','Renatrim Vet Suspension','Stomavet Plus Powder','Stomavet Powder','Streptopen 2.5G Inj.','Sulpha-3 Bolus','Ticknil Inj.','Vitaphos Inj.','Zerobloat']
+ 'ACI Limited / ACI Animal Health':[],
+ 'Renata PLC / Renata Animal Health':['Alluren Powder','Anorexon DS Bolus','Anorexon Tab.','Avinex Powder','B-REN','Cal-D-Mag Inj.','Calboost Gel','Enrocin Liquid','Febenazol Bolus','Ferro Plus Liquid','Fevenil Inj.','Flumixine Inj.','Gentaren Inj.','Gonasyl Inj.','Pyralgin-Vet Powder','Renaflox Bolus','Renacef 1G Inj.','Renacef 2G Inj.','Renacin Inj.','Renadex Tablet','Renaflor Vet Liquid','Renaflox Inj.','Renagest Liquid','Renaliv Liquid','Renamox 1G Inj.','Renamox 2G Inj.','Renamox Powder','Renamox Tab.','Renamycin AF Tablet','Renasol AD3E Inj.','Renasol AD3E Liquid','Renatrim Bolus','Renatrim Vet Suspension','Stomavet Plus Powder','Stomavet Powder','Streptopen 2.5G Inj.','Sulpha-3 Bolus','Ticknil Inj.','Vitaphos Inj.','Zerobloat']
 };
 Object.entries(companySeed).forEach(([company,names])=>{
  const key=db.medicineCompanies.find(x=>x.toLowerCase().includes(company.split(' / ')[0].toLowerCase()))||company;
@@ -95,7 +95,7 @@ Object.entries(companySeed).forEach(([company,names])=>{
 });
 Object.entries(db.medicineCatalog||[]).forEach(x=>{const item=x[1],company=String(item.company||'').trim(),name=String(item.medicine||'').trim();if(company&&name){if(!Array.isArray(db.medicineNamesByCompany[company]))db.medicineNamesByCompany[company]=[];if(!db.medicineNamesByCompany[company].some(n=>n.toLowerCase()===name.toLowerCase()))db.medicineNamesByCompany[company].push(name);}});
  // Starter veterinary medicine names requested for the selectable medicine list.
-const starterMedicineNames=['ই মেকটিন প্লাস ভেট','হেফাভিটা রুচি','লিভারটনিক ইনজেকশন','এমাইনোভেট প্লাস','ক্যাটাফস','রেনসল্ট এডি৩',
+const starterMedicineNames=[
 'Benaflox N Vet Oral Liquid','Benagard Vet Powder','Benaquin Vet Oral Liquid','Benasol C Vet Oral Liquid','Bencillin Vet Injection','BenHista Vet Injection','Bentil Vet','Bentronil Vet Injection','Bovi C3 Vet Powder','Camadex Vet Injection','Enrosol Vet Oral Liquid','Feramin Vet Bolus','Flunixin Vet Injection','Gonarelin Vet Injection','Intermectin Vet Injection','Levatrim Vet Bolus','Phenbrox Vet Oral Liquid','Procaben Vet Injection','Refenda Vet Bolus','Regenta 10% Vet Injection','Relaben Vet Bolus','Remecal Vet Oral Suspension','Remecox Vet Powder','Remedex Vet Injection','Remedy Vet Bolus','Remeflox C Vet Bolus','Remeflox C Vet Injection','Remefos Plus Vet Injection','Remefos Plus Vet Solution','Remefos Vet Bolus','Remegest Plus Vet Powder','Remegest Vet Powder','Remelyte Vet Powder','Remeneo Vet Powder','Remenid Vet Bolus','Remeprost Vet Injection','Remetrim Vet Bolus','Remevit ADE Vet Oral Solution','Remevit BC Vet Powder','Remevit C Vet Powder','Remevit WS Vet Powder','Remexon Vet Injection','Remezinc Plus Vet Oral Liquid','Remezinc Vet Oral Liquid','Remotet DS Vet Bolus','Remotet Vet Bolus','Ribomix TP Vet Powder','TcloVet Bolus',
 'Alhista-Vet Injection','Almolin-Vet Bolus','Almolin-Vet Powder','Altetra-Vet LA Injection','Helmacid Vet Powder','Hemorex Bolus','Hepaton','Hyvit ADE-Vet Injection','Amovet Bolus','An-Worm Bolus','Anticocci-K Powder','Bloatfree Suspension','Calplus Oral','Calplus-Vet Injection','Cocsomix Plus Powder','CT-Vet Plus',
 'Otetra-Vet LA Injection','Genacyn-Vet 20 Powder','Ceftron-Vet Injection','Metamax Vet Injection',
@@ -118,6 +118,11 @@ const banglaMedicineName=name=>medicineBanglaNames[String(name||'').trim()]||Str
 db.medicineNames=db.medicineNames.map(banglaMedicineName).filter((n,i,a)=>n&&a.findIndex(x=>x.toLowerCase()===n.toLowerCase())===i);
 Object.keys(db.medicineNamesByCompany||{}).forEach(k=>{db.medicineNamesByCompany[k]=(db.medicineNamesByCompany[k]||[]).map(banglaMedicineName).filter((n,i,a)=>n&&a.findIndex(x=>x.toLowerCase()===n.toLowerCase())===i);});
 Object.values(db.medicineCatalog||{}).forEach(item=>{if(item&&item.medicine)item.medicine=banglaMedicineName(item.medicine);});
+// ব্যবহারকারীর দেওয়া ছয়টি উদাহরণ নাম মূল নির্বাচনী তালিকা থেকে বাদ রাখা হবে।
+const exampleMedicineNames=new Set(['ই মেকটিন প্লাস ভেট','হেফাভিটা রুচি','লিভারটনিক ইনজেকশন','লিভারটনিক ইনজেকশন (এসিআই)','এমাইনোভেট প্লাস','ক্যাটাফস','ক্যাটাফস (রেনিটা)','রেনসল্ট এডি৩'].map(x=>x.toLowerCase()));
+db.medicineNames=db.medicineNames.filter(n=>!exampleMedicineNames.has(String(n).trim().toLowerCase()));
+Object.keys(db.medicineNamesByCompany||{}).forEach(k=>{db.medicineNamesByCompany[k]=(db.medicineNamesByCompany[k]||[]).filter(n=>!exampleMedicineNames.has(String(n).trim().toLowerCase()));});
+db.medicineCatalog=(db.medicineCatalog||[]).filter(item=>!item||!exampleMedicineNames.has(String(item.medicine||'').trim().toLowerCase()));
 
 const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));if(typeof window.adorshoQueueCloudSave==='function')window.adorshoQueueCloudSave(db)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
