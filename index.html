@@ -141,7 +141,7 @@ function renderMedicineCompanies(selected=''){if(!medicineCompanySelect)return;m
 renderMedicineCompanies();
 if(medicineCompanySelect)medicineCompanySelect.addEventListener('change',()=>{if(medicineCompanyAddArea)medicineCompanyAddArea.style.display=medicineCompanySelect.value==='__other__'?'block':'none';if(typeof renderCompanyMedicineNames==='function')renderCompanyMedicineNames();});
 const addMedicineCompanyButton=document.getElementById('addMedicineCompany');
-if(addMedicineCompanyButton)addMedicineCompanyButton.addEventListener('click',()=>{const name=String(medicineCompanyNewName&&medicineCompanyNewName.value||'').trim();const status=document.getElementById('medicineCatalogStatus');if(!name){if(status)status.textContent='আগে নতুন কোম্পানির নাম লিখুন।';return;}if(db.medicineCompanies.some(x=>x.toLowerCase()===name.toLowerCase())){renderMedicineCompanies(db.medicineCompanies.find(x=>x.toLowerCase()===name.toLowerCase()));if(status)status.textContent='এই কোম্পানিটি আগেই তালিকায় আছে।';return;}db.medicineCompanies.push(name);save();renderMedicineCompanies(name);if(medicineCompanyNewName)medicineCompanyNewName.value='';if(medicineCompanyAddArea)medicineCompanyAddArea.style.display='none';if(status)status.textContent='নতুন কোম্পানি তালিকায় যোগ হয়েছে—এখন নির্বাচিত আছে।';});
+if(addMedicineCompanyButton)addMedicineCompanyButton.addEventListener('click',()=>{const name=String(medicineCompanyNewName&&medicineCompanyNewName.value||'').trim();const status=document.getElementById('medicineCatalogStatus');if(!name){if(status)status.textContent='আগে নতুন কোম্পানির নাম লিখুন।';return;}if(db.medicineCompanies.some(x=>x.toLowerCase()===name.toLowerCase())){renderMedicineCompanies(db.medicineCompanies.find(x=>x.toLowerCase()===name.toLowerCase()));if(status)status.textContent='এই কোম্পানিটি আগেই তালিকায় আছে।';return;}db.medicineCompanies.push(name);save();renderMedicineCompanies(name);if(typeof renderCompanyMedicineNames==='function')renderCompanyMedicineNames();if(medicineCompanyNewName)medicineCompanyNewName.value='';if(medicineCompanyAddArea)medicineCompanyAddArea.style.display='none';if(status)status.textContent='নতুন কোম্পানি তালিকায় যোগ হয়েছে—এখন নির্বাচিত আছে।';});
 function setupCatalogNameList(config){
  const select=document.getElementById(config.select), area=document.getElementById(config.area), input=document.getElementById(config.input), add=document.getElementById(config.add);
  const names=db[config.key];
@@ -195,6 +195,7 @@ if(medicineCatalogForm)medicineCatalogForm.addEventListener('submit',function(e)
   db.medicineCatalog.push(d);
   save();
   form.reset();
+  if(typeof renderCompanyMedicineNames==='function')renderCompanyMedicineNames();
   render();
   if(status)status.textContent='ওষুধের তথ্য সফলভাবে সংরক্ষিত হয়েছে। নিচের তালিকায় দেখুন।';
  }catch(err){if(status)status.textContent='তথ্য সংরক্ষণ হয়নি: '+(err&&err.message?err.message:'আবার চেষ্টা করুন।');}
