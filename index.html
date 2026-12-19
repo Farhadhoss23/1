@@ -559,27 +559,21 @@ function shareMedicineOrder(){
 <script>
 (function(){
  const button=document.getElementById('marketScanButton');
- const camera=document.getElementById('marketScanCamera');
- if(!button||!camera)return;
- button.addEventListener('click',()=>camera.click());
- camera.addEventListener('change',()=>{
-  const file=camera.files&&camera.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=()=>{
-   const old=document.getElementById('marketScanModal');if(old)old.remove();
-   const modal=document.createElement('div');modal.id='marketScanModal';
-   modal.style.cssText='position:fixed;inset:0;background:#000b;z-index:100001;overflow:auto;padding:14px';
-   const panel=document.createElement('div');panel.style.cssText='background:white;border-radius:16px;padding:16px;max-width:560px;margin:12px auto';
-   panel.innerHTML='<h2>বাজারে গরু যাচাই</h2><img id="marketScanPhoto" alt="তোলা গরুর ছবি" style="width:100%;max-height:260px;object-fit:contain;background:#f3f6f3;border-radius:10px"><p class="muted">শুধু ছবি দেখে নির্ভরযোগ্যভাবে কেজি নির্ধারণ করা যায় না। আনুমানিক ওজনের জন্য নিচের দুটি মাপ ইঞ্চিতে দিন।</p><div class="fields"><div><label>বুকের বেড় (ইঞ্চি)</label><input id="marketGirth" type="number" min="1" step="0.1" placeholder="যেমন ৬০"></div><div><label>শরীরের দৈর্ঘ্য (ইঞ্চি)</label><input id="marketLength" type="number" min="1" step="0.1" placeholder="যেমন ৬৫"></div></div><div class="stat"><small>আনুমানিক ওজন</small><strong id="marketWeight">— কেজি</strong><small id="marketFormula">মাপ দিলে হিসাব দেখা যাবে।</small></div><p class="notice">এটি বাজার যাচাইয়ের আনুমানিক হিসাব; কেনার আগে সম্ভব হলে ওজন মেশিনে মাপুন।</p><div class="actions"><button class="btn secondary" id="marketScanClose" type="button">বন্ধ করুন</button></div>';
-   modal.appendChild(panel);document.body.appendChild(modal);
-   panel.querySelector('#marketScanPhoto').src=reader.result;
-   const g=panel.querySelector('#marketGirth'),l=panel.querySelector('#marketLength'),out=panel.querySelector('#marketWeight'),hint=panel.querySelector('#marketFormula');
-   function calc(){const gv=Number(g.value),lv=Number(l.value);if(gv>0&&lv>0){const kg=(gv*gv*lv/300)/2.2046226218;out.textContent=kg.toFixed(1)+' কেজি';hint.textContent='ফিতা দিয়ে নেওয়া মাপের ভিত্তিতে আনুমানিক হিসাব।';}else{out.textContent='— কেজি';hint.textContent='মাপ দিলে হিসাব দেখা যাবে।';}}
-   g.addEventListener('input',calc);l.addEventListener('input',calc);
-   panel.querySelector('#marketScanClose').onclick=()=>modal.remove();
-  };
-  reader.readAsDataURL(file);
-  camera.value='';
+ if(!button)return;
+ button.addEventListener('click',async function(){
+  const old=document.getElementById('marketScanModal');if(old)old.remove();
+  const modal=document.createElement('div');modal.id='marketScanModal';
+  modal.style.cssText='position:fixed;inset:0;background:#000b;z-index:100001;overflow:auto;padding:14px';
+  const panel=document.createElement('div');panel.style.cssText='background:white;border-radius:16px;padding:16px;max-width:560px;margin:12px auto';
+  panel.innerHTML='<h2>📷 বাজারে গরু স্ক্যান</h2><video id="marketScanVideo" autoplay playsinline muted style="width:100%;max-height:300px;background:#17251c;border-radius:12px;object-fit:cover"></video><canvas id="marketScanCanvas" class="hidden"></canvas><p class="muted">গরুটিকে পুরো শরীরসহ পাশ থেকে ক্যামেরায় ধরুন। সম্ভব হলে ধীরে ধীরে সামনের ও পেছনের দিকও দেখান।</p><div class="actions"><button class="btn" id="marketStartCamera" type="button">ক্যামেরা চালু করুন</button><button class="btn secondary" id="marketTakePhoto" type="button" disabled>ছবি তুলুন</button><button class="btn secondary" id="marketStopCamera" type="button">ক্যামেরা বন্ধ</button></div><div id="marketScanResult" class="notice">এটি স্ক্যানিংয়ের প্রস্তুতি। AI ওজন নির্ধারণ মডেল যুক্ত না হওয়া পর্যন্ত ছবি/ভিডিও থেকে স্বয়ংক্রিয় কেজি দেখানো যাবে না।</div><div class="actions"><button class="btn secondary" id="marketScanClose" type="button">বন্ধ করুন</button></div>';
+  modal.appendChild(panel);document.body.appendChild(modal);
+  const video=panel.querySelector('#marketScanVideo'),start=panel.querySelector('#marketStartCamera'),take=panel.querySelector('#marketTakePhoto'),stop=panel.querySelector('#marketStopCamera'),result=panel.querySelector('#marketScanResult'),canvas=panel.querySelector('#marketScanCanvas');
+  let stream=null;
+  async function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.srcObject=null;take.disabled=true;}
+  start.onclick=async function(){try{await stopCamera();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});video.srcObject=stream;take.disabled=false;result.textContent='ক্যামেরা চালু হয়েছে। গরুর পুরো শরীর ফ্রেমে রেখে ছবি তুলুন।';}catch(e){result.textContent='ক্যামেরা চালু করা যায়নি। ব্রাউজারে ক্যামেরার অনুমতি দিন অথবা ফোনের ক্যামেরা অনুমতি পরীক্ষা করুন।';}};
+  take.onclick=function(){if(!stream||!video.videoWidth)return;canvas.width=video.videoWidth;canvas.height=video.videoHeight;canvas.getContext('2d').drawImage(video,0,0);const image=canvas.toDataURL('image/jpeg',0.85);result.innerHTML='ছবি নেওয়া হয়েছে। <img alt="স্ক্যান করা গরু" src="'+image+'" style="display:block;width:100%;max-height:220px;object-fit:contain;margin-top:8px;border-radius:8px"><p>AI বিশ্লেষণ মডেল সংযুক্ত হলে এখানেই আনুমানিক ওজন দেখাবে। বর্তমানে শুধু ছবি ধারণ করা যাচ্ছে—ওজনের সংখ্যা অনুমান করে দেখানো হচ্ছে না।</p>';};
+  stop.onclick=stopCamera;
+  panel.querySelector('#marketScanClose').onclick=async()=>{await stopCamera();modal.remove();};
  });
 })();
 </script>
