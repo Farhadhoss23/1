@@ -1,0 +1,17 @@
+{
+  "name": "adorsho-khamar-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android wrapper for Adorsho Khamar web app",
+  "scripts": {
+    "android:init": "cap add android",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.1",
+    "@capacitor/core": "6.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.1"
+  }
+}
