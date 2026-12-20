@@ -419,16 +419,22 @@ render();
     cloudTimer=setTimeout(()=>syncCloudNow(data),900);
   };
   function getFarmDataSafe(){
-    if(typeof window.adorshoGetData==='function')return window.adorshoGetData();
-    const raw=localStorage.getItem(KEY);
-    if(raw){try{return JSON.parse(raw);}catch(e){}}
-    throw new Error('এই ডিভাইসের সংরক্ষিত তথ্য পড়া যাচ্ছে না; কোনো তথ্য পরিবর্তন করা হয়নি।');
+    try{
+      if(typeof window.adorshoGetData==='function')return window.adorshoGetData();
+      const raw=localStorage.getItem(KEY);
+      return raw?JSON.parse(raw):null;
+    }catch(e){return null;}
   }
   function setFarmDataSafe(data){
-    if(typeof window.adorshoSetData==='function'){window.adorshoSetData(data);return false;}
-    localStorage.setItem(KEY,JSON.stringify(data));
-    window.location.reload();
-    return true;
+    try{
+      if(typeof window.adorshoSetData==='function'){window.adorshoSetData(data);return false;}
+      localStorage.setItem(KEY,JSON.stringify(data));
+      window.location.reload();
+      return true;
+    }catch(e){
+      setCloudStatus('তথ্য পাওয়া গেছে, কিন্তু ডিভাইসে সংরক্ষণ করা যায়নি। অ্যাপের ডেটা মুছবেন না।');
+      return true;
+    }
   }
   async function loadFarmCloud(){
     cloudReady=false;
@@ -442,10 +448,17 @@ render();
     }
     if(row&&validFarmData(row.data)){
       const localData=getFarmDataSafe();
-      const localSnapshot=JSON.stringify(localData);
+      const localSnapshot=localData?JSON.stringify(localData):null;
       const cloudSnapshot=JSON.stringify(row.data);
-      try{localStorage.setItem(KEY+'.beforeCloud',localSnapshot);}catch(e){}
-      if(localSnapshot!==cloudSnapshot){
+      if(localSnapshot===null || localSnapshot!==cloudSnapshot){
+        if(localSnapshot===null){
+          const restoredData=row.data;
+          if(!Array.isArray(restoredData.weightLogs))restoredData.weightLogs=[];
+          setFarmDataSafe(restoredData);
+          setCloudStatus('ক্লাউডে সংরক্ষিত তথ্য পাওয়া গেছে; ডিভাইসে ফেরত আনা হচ্ছে…');
+          return;
+        }
+        try{localStorage.setItem(KEY+'.beforeCloud',localSnapshot);}catch(e){}
         const useCloud=confirm('এই অ্যাকাউন্টে আগে ক্লাউডের তথ্য পাওয়া গেছে। OK চাপলে ক্লাউডের তথ্য এই ডিভাইসে আসবে; Cancel চাপলে এই ডিভাইসের বর্তমান তথ্য ক্লাউডে রাখা হবে। আপনার পছন্দমতো নির্বাচন করুন।');
         if(useCloud){
           const restoredData=row.data;
@@ -463,7 +476,12 @@ render();
         setCloudStatus('ক্লাউডের তথ্যের সঙ্গে এই ডিভাইসের তথ্য মিলে গেছে।');
       }
     }else{
-      try{await uploadFarmData(getFarmDataSafe());setCloudStatus('এই ডিভাইসের বর্তমান তথ্য প্রথমবার ক্লাউডে সংরক্ষণ হয়েছে।');}
+      const localData=getFarmDataSafe();
+      if(!localData){
+        setCloudStatus('এই ডিভাইসে স্থানীয় তথ্য পাওয়া যায়নি এবং ক্লাউডেও কোনো রেকর্ড নেই। কোনো তথ্য আপলোড বা মুছে ফেলা হয়নি।');
+        return;
+      }
+      try{await uploadFarmData(localData);setCloudStatus('এই ডিভাইসের বর্তমান তথ্য প্রথমবার ক্লাউডে সংরক্ষণ হয়েছে।');}
       catch(e){setCloudStatus('প্রথম ক্লাউড সংরক্ষণ হয়নি। তথ্য এই ডিভাইসে আছে। '+(e.message||''));return;}
     }
     cloudReady=true;
