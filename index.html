@@ -585,4 +585,24 @@ function shareMedicineOrder(){
  });
 })();
 </script>
+
+<script>
+/* Mobile navigation reliability: keep every dashboard tab clickable. */
+(function(){
+ const nav=document.getElementById('tabs');
+ if(!nav)return;
+ nav.addEventListener('click',function(e){
+  const button=e.target.closest('button[data-tab]');
+  if(!button||!nav.contains(button))return;
+  const target=button.dataset.tab;
+  const section=document.getElementById(target);
+  if(!section)return;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b===button));
+  document.querySelectorAll('main .view').forEach(v=>v.classList.toggle('hidden',v.id!==target));
+  const modal=document.getElementById('marketScanModal');
+  if(modal){const stop=modal.querySelector('#marketStopCamera');if(stop)stop.click();modal.remove();}
+  window.scrollTo({top:0,behavior:'smooth'});
+ },true);
+})();
+</script>
 </body></html>
