@@ -1,0 +1,13 @@
+{
+  "appId": "com.adorshokhamar.app",
+  "appName": "আদর্শ খামার",
+  "webDir": "www",
+  "server": {
+    "url": "https://farhadhoss23.github.io/1/",
+    "cleartext": false,
+    "allowNavigation": ["farhadhoss23.github.io", "*.supabase.co"]
+  },
+  "android": {
+    "backgroundColor": "#f4f7f4"
+  }
+}
