@@ -78,6 +78,8 @@ html.auth-lock #supabase-auth-gate{display:flex}
 const KEY='adorshoKhamar.v1';
 const blank={cattle:[{id:'গরু-০০১',name:'শাহীওয়াল',breed:'শাহীওয়াল',sex:'ষাঁড়',age:'১৮',weight:'১৮০',price:'৬১০০০',date:'2026-11-10',color:'লাল',status:'সুস্থ'}],feed:[],health:[],money:[],reminders:[],medicineCatalog:[]};
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||blank}catch(e){db=blank}if(!Array.isArray(db.medicineCatalog))db.medicineCatalog=[];
+window.adorshoGetData=()=>db;
+window.adorshoSetData=(data)=>{db=data;};
 const defaultMedicineCompanies=['ACI Limited / ACI Animal Health','ACME Laboratories Ltd.','Ad-din Pharmaceuticals Ltd.','Advent Pharma Ltd.','Albion Laboratories Ltd.','Ambee Pharmaceuticals PLC','Aristopharma Ltd.','Apex Pharma Ltd.','Beacon Pharmaceuticals PLC','Beximco Pharmaceuticals PLC','Biopharma Ltd.','Bridge Pharmaceuticals Ltd.','Drug International Ltd.','Eon Animal Health Products Ltd.','Eskayef Pharmaceuticals Ltd. (SK+F)','General Pharmaceuticals Ltd.','Globe Pharmaceuticals Ltd.','Healthcare Pharmaceuticals Ltd.','Ibn Sina Pharmaceutical Industry PLC','Incepta Pharmaceuticals Ltd.','Navana Pharmaceuticals PLC','NIPRO JMI Pharma Ltd.','Novo Healthcare and Pharma Ltd.','Opsonin Pharma Ltd.','Orion Pharma Ltd.','Popular Pharmaceuticals PLC','Radiant Pharmaceuticals Ltd.','Renata PLC / Renata Animal Health','Square Pharmaceuticals PLC','Unimed UniHealth Pharmaceuticals Ltd.','Ziska Pharmaceuticals Ltd.'];
 if(!Array.isArray(db.medicineCompanies))db.medicineCompanies=defaultMedicineCompanies.slice();
 if(!Array.isArray(db.medicineNames))db.medicineNames=[];
@@ -135,7 +137,7 @@ Object.entries(userKnownCompanyMedicines).forEach(([company,names])=>{
 });
 
 
-const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));if(typeof window.adorshoQueueCloudSave==='function')window.adorshoQueueCloudSave(db)};
+const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));window.adorshoCurrentData=db;if(typeof window.adorshoQueueCloudSave==='function')window.adorshoQueueCloudSave(db)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const taka=n=>'৳ '+(Number(n)||0).toLocaleString('bn-BD');
 const today=()=>new Date().toISOString().slice(0,10);
@@ -427,28 +429,31 @@ render();
       return;
     }
     if(row&&validFarmData(row.data)){
-      const localSnapshot=JSON.stringify(db);
+      const localData=window.adorshoGetData();
+      const localSnapshot=JSON.stringify(localData);
       const cloudSnapshot=JSON.stringify(row.data);
       try{localStorage.setItem(KEY+'.beforeCloud',localSnapshot);}catch(e){}
       if(localSnapshot!==cloudSnapshot){
         const useCloud=confirm('এই অ্যাকাউন্টে আগে ক্লাউডের তথ্য পাওয়া গেছে। OK চাপলে ক্লাউডের তথ্য এই ডিভাইসে আসবে; Cancel চাপলে এই ডিভাইসের বর্তমান তথ্য ক্লাউডে রাখা হবে। আপনার পছন্দমতো নির্বাচন করুন।');
         if(useCloud){
-          db=row.data;
-          if(!Array.isArray(db.weightLogs))db.weightLogs=[];
+          const restoredData=row.data;
+          if(!Array.isArray(restoredData.weightLogs))restoredData.weightLogs=[];
+          window.adorshoSetData(restoredData);
           render();
           setCloudStatus('ক্লাউড থেকে আপনার সংরক্ষিত তথ্য লোড হয়েছে।');
         }else{
-          try{await uploadFarmData(db);setCloudStatus('এই ডিভাইসের তথ্য ক্লাউডে সংরক্ষণ হয়েছে।');}
+          try{await uploadFarmData(localData);setCloudStatus('এই ডিভাইসের তথ্য ক্লাউডে সংরক্ষণ হয়েছে।');}
           catch(e){setCloudStatus('ক্লাউডে সংরক্ষণ হয়নি। এই ডিভাইসের তথ্য অক্ষত আছে। '+(e.message||''));return;}
         }
       }else{
-        db=row.data;
-        if(!Array.isArray(db.weightLogs))db.weightLogs=[];
+        const restoredData=row.data;
+        if(!Array.isArray(restoredData.weightLogs))restoredData.weightLogs=[];
+        window.adorshoSetData(restoredData);
         render();
         setCloudStatus('ক্লাউডের তথ্যের সঙ্গে এই ডিভাইসের তথ্য মিলে গেছে।');
       }
     }else{
-      try{await uploadFarmData(db);setCloudStatus('এই ডিভাইসের বর্তমান তথ্য প্রথমবার ক্লাউডে সংরক্ষণ হয়েছে।');}
+      try{await uploadFarmData(window.adorshoGetData());setCloudStatus('এই ডিভাইসের বর্তমান তথ্য প্রথমবার ক্লাউডে সংরক্ষণ হয়েছে।');}
       catch(e){setCloudStatus('প্রথম ক্লাউড সংরক্ষণ হয়নি। তথ্য এই ডিভাইসে আছে। '+(e.message||''));return;}
     }
     cloudReady=true;
