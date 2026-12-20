@@ -1,5 +1,7 @@
 name: Build Adorsho Khamar APK
 
+# Build the Android test APK on each relevant source change.
+
 on:
   workflow_dispatch:
   push:
