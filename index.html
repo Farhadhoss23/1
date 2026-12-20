@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#176b45"><title>আদর্শ খামার | Cattle Manager</title>
+<meta name="theme-color" content="#176b45"><meta name="description" content="আদর্শ খামার — গরুর তালিকা, ওজন, খাবার, চিকিৎসা ও খামারের হিসাব ব্যবস্থাপনা।"><link rel="manifest" href="./manifest.json"><link rel="icon" type="image/svg+xml" href="./icon.svg"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><title>আদর্শ খামার | Cattle Manager</title>
 <style>
 :root{--green:#176b45;--deep:#104d34;--gold:#d6a83e;--bg:#f4f7f4;--ink:#1d2b23;--muted:#68766d;--line:#dce5dd;--white:#fff;--red:#b84242}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
@@ -604,5 +604,8 @@ function shareMedicineOrder(){
   window.scrollTo({top:0,behavior:'smooth'});
  },true);
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator) { window.addEventListener("load", function(){ navigator.serviceWorker.register("./sw.js").catch(function(err){ console.warn("PWA offline setup:",err); }); }); }
 </script>
 </body></html>
