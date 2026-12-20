@@ -51,7 +51,7 @@ html.auth-lock #supabase-auth-gate{display:flex}
 <header><div class="brand"><div class="logo" aria-hidden="true">আ</div><div><h1>আদর্শ খামার</h1><small>খামার ব্যবস্থাপনা</small><small>মোহাম্মদ ফরহাদ হোসাইন দয়াল</small></div></div><div class="header-logo-stack"><span class="pill">প্রথম সংস্করণ</span><button class="header-farm-logo" id="headerLogoButton" type="button" aria-label="লোগো সেটিংস"><img id="headerLogoImage" alt="আদর্শ খামারের লোগো" style="display:none"><span id="headerLogoText">আপনার লোগো</span></button></div><div id="auth-user-bar"><button class="btn secondary" id="auth-logout" type="button">লগআউট</button></div></header>
 <main>
 <nav class="tabs" id="tabs">
-<button class="active" data-tab="home">ড্যাশবোর্ড</button><button data-tab="cattle">গরুর তালিকা</button><button data-tab="feed">খাবার</button><button data-tab="health">চিকিৎসা</button><button data-tab="money">আয়-ব্যয়</button><button data-tab="reminders">রিমাইন্ডার</button><button data-tab="profitloss">লাভ-লোকসান</button><button data-tab="settings">সেটিংস</button>
+<button class="active" data-tab="home">ড্যাশবোর্ড</button><button data-tab="cattle">গরুর তালিকা</button><button data-tab="weight">ওজন</button><button data-tab="feed">খাবার</button><button data-tab="health">চিকিৎসা</button><button data-tab="money">আয়-ব্যয়</button><button data-tab="reminders">রিমাইন্ডার</button><button data-tab="profitloss">লাভ-লোকসান</button><button data-tab="settings">সেটিংস</button>
 </nav>
 <section id="home" class="view">
 <div class="grid" id="stats"></div>
@@ -291,8 +291,8 @@ render();
   save();
   const nav=document.getElementById('tabs'), feedSection=document.getElementById('feed');
   if(!nav||!feedSection)return;
-  const tab=document.createElement('button'); tab.type='button'; tab.dataset.tab='weight'; tab.textContent='ওজন';
-  nav.insertBefore(tab,nav.querySelector('[data-tab="feed"]'));
+  let tab=nav.querySelector('[data-tab="weight"]');
+  if(!tab){tab=document.createElement('button');tab.type='button';tab.dataset.tab='weight';tab.textContent='ওজন';nav.insertBefore(tab,nav.querySelector('[data-tab="feed"]'));}
   const section=document.createElement('section'); section.id='weight'; section.className='view hidden';
   section.innerHTML='<div class="panel"><h2>ফিতা দিয়ে আনুমানিক ওজন মাপুন</h2><p class="muted">বুকের বেড় ও শরীরের দৈর্ঘ্য ইঞ্চিতে লিখুন। ফলাফল স্বয়ংক্রিয়ভাবে কেজিতে দেখাবে।</p><div class="fields"><div><label>গরু নির্বাচন</label><select id="tapeCattle" class="cattleOptions"><option value="">গরু নির্বাচন করুন</option></select></div><div><label>বুকের বেড় (ইঞ্চি)</label><input id="tapeGirth" type="number" min="1" step="0.1" placeholder="যেমন ৩৮"></div><div><label>শরীরের দৈর্ঘ্য (ইঞ্চি)</label><input id="tapeLength" type="number" min="1" step="0.1" placeholder="যেমন ৪০"></div></div><div class="stat" style="margin-top:12px"><small>আনুমানিক ওজন</small><strong id="tapeResult">— কেজি</strong><small id="tapeFormula" class="muted">দুটি মাপ লিখলেই ফলাফল দেখা যাবে।</small></div><button class="btn" type="button" id="saveTapeWeight" disabled>এই ওজন গরুর রেকর্ডে সংরক্ষণ করুন</button><p class="muted" style="font-size:12px">এটি ফিতা-ভিত্তিক আনুমানিক হিসাব। জাত ও শরীরের গঠনের কারণে প্রকৃত ওজন কিছুটা কম-বেশি হতে পারে।</p><div class="panel"><h2>গরুর ওজনের নতুন রেকর্ড</h2><form id="weightForm"><div class="fields"><div><label>গরু *</label><select name="cattle" class="cattleOptions" required></select></div><div><label>ওজনের তারিখ *</label><input name="date" type="date" required></div><div><label>বর্তমান ওজন (কেজি) *</label><input name="weight" type="number" min="0.1" step="0.1" required placeholder="যেমন: ১৯০"></div></div><div style="margin-bottom:12px"><label>নোট (ঐচ্ছিক)</label><input name="note" placeholder="যেমন: সকালে খাবারের আগে ওজন"></div><button class="btn">ওজন সংরক্ষণ করুন</button></form><div class="panel"><h2>ওজন বৃদ্ধির ইতিহাস</h2><div id="weightList" class="tablewrap"></div></div>';
   feedSection.parentNode.insertBefore(section,feedSection);
