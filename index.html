@@ -357,9 +357,14 @@ render();
     const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:"https://farhadhoss23.github.io/1/"});
     say(error?'রিসেট ইমেইল পাঠানো যায়নি: '+error.message:'ইমেইল পাঠানোর অনুরোধ হয়েছে। ইনবক্স ও স্প্যাম ফোল্ডার দেখুন।');
   });
+  let cloudLoadPromise=null;
   client.auth.onAuthStateChange(function(event,session){
-    if(session){loadFarmCloud().catch(e=>setCloudStatus('ক্লাউড লোড হয়নি: '+(e.message||'অজানা সমস্যা')));}
-    else{cloudReady=false;clearTimeout(cloudTimer);}
+    /* Load private cloud data once per sign-in/session start; token refresh events must not restart the check. */
+    if(session&&(event==='INITIAL_SESSION'||event==='SIGNED_IN')){
+      if(!cloudLoadPromise){
+        cloudLoadPromise=loadFarmCloud().catch(e=>setCloudStatus('ক্লাউড লোড হয়নি: '+(e.message||'অজানা সমস্যা'))).finally(()=>{cloudLoadPromise=null;});
+      }
+    }else if(!session){cloudReady=false;clearTimeout(cloudTimer);}
 
     if(session){document.documentElement.classList.remove('auth-lock');if(logout)logout.hidden=false;}
     else{document.documentElement.classList.add('auth-lock');if(logout)logout.hidden=true;}
