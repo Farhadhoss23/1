@@ -734,40 +734,31 @@ function shareMedicineOrder(){
 </script>
 
 <script>
-/* Mobile navigation reliability: keep every dashboard tab clickable. */
+/* একক delegated navigation: প্রতিটি ট্যাবের data-tab-র সঙ্গে একই id-এর view খুলবে। */
 (function(){
  const nav=document.getElementById('tabs');
  if(!nav)return;
  nav.addEventListener('click',function(e){
-  const button=e.target && e.target.closest ? e.target.closest('button[data-tab]') : null;
+  const button=e.target&&e.target.closest?e.target.closest('button[data-tab]'):null;
   if(!button||!nav.contains(button))return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
   const target=button.getAttribute('data-tab');
-  let section=document.getElementById(target);
-  if(!section && target==='weight'){
-   const feed=document.getElementById('feed');
-   if(feed){
-    section=document.createElement('section');section.id='weight';section.className='view hidden';
-    section.innerHTML='<div class="panel"><h2>ফিতা দিয়ে আনুমানিক ওজন মাপুন</h2><p class="muted">বুকের বেড় ও শরীরের দৈর্ঘ্য ইঞ্চিতে লিখুন।</p><div class="fields"><div><label>গরু নির্বাচন</label><select id="weightFallbackCattle"><option value="">গরু নির্বাচন করুন</option></select></div><div><label>বুকের বেড় (ইঞ্চি)</label><input id="weightFallbackGirth" type="number" min="1" step="0.1" placeholder="যেমন ৩৮"></div><div><label>শরীরের দৈর্ঘ্য (ইঞ্চি)</label><input id="weightFallbackLength" type="number" min="1" step="0.1" placeholder="যেমন ৪০"></div></div><div class="stat"><small>আনুমানিক ওজন</small><strong id="weightFallbackResult">— কেজি</strong></div><button class="btn" type="button" id="weightFallbackSave" disabled>ওজন সংরক্ষণ করুন</button><p class="muted">এটি আনুমানিক হিসাব; সম্ভব হলে দাঁড়িপাল্লায় যাচাই করুন।</p></div><div class="panel"><h2>ওজনের ইতিহাস</h2><div id="weightFallbackHistory"></div></div>';
-    feed.parentNode.insertBefore(section,feed);
-    const cattle=document.getElementById('weightFallbackCattle');
-    if(typeof db!=='undefined' && Array.isArray(db.cattle)) cattle.innerHTML='<option value="">গরু নির্বাচন করুন</option>'+db.cattle.map(c=>'<option value="'+String(c.id).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'">'+String(c.id)+' '+String(c.name||'')+'</option>').join('');
-    const calc=()=>{const g=Number(document.getElementById('weightFallbackGirth').value),l=Number(document.getElementById('weightFallbackLength').value),valid=g>0&&l>0;const kg=valid?(g*g*l/300)/2.2046226218:0;document.getElementById('weightFallbackResult').textContent=valid?kg.toLocaleString('bn-BD',{maximumFractionDigits:1})+' কেজি':'— কেজি';document.getElementById('weightFallbackSave').disabled=!(valid&&cattle.value);document.getElementById('weightFallbackSave').dataset.weight=String(Math.round(kg*10)/10);};
-    ['weightFallbackGirth','weightFallbackLength'].forEach(id=>document.getElementById(id).addEventListener('input',calc));cattle.addEventListener('change',calc);
-    document.getElementById('weightFallbackSave').addEventListener('click',()=>{const c=db.cattle.find(x=>x.id===cattle.value),weight=Number(document.getElementById('weightFallbackSave').dataset.weight);if(!c||!weight)return;if(!Array.isArray(db.weightLogs))db.weightLogs=[];const prev=db.weightLogs.filter(x=>x.cattle===c.id).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];db.weightLogs.push({id:'wf-'+Date.now(),cattle:c.id,date:new Date().toISOString().slice(0,10),weight,previousWeight:prev?Number(prev.weight):Number(c.weight)||0,note:'ফিতা দিয়ে আনুমানিক হিসাব'});c.weight=String(weight);save();document.getElementById('weightFallbackHistory').textContent='ওজনের রেকর্ড সংরক্ষণ হয়েছে।';alert('ওজনের রেকর্ড সংরক্ষণ হয়েছে।');});
-    if(typeof db!=='undefined' && Array.isArray(db.weightLogs))document.getElementById('weightFallbackHistory').textContent=db.weightLogs.length+'টি ওজনের রেকর্ড আছে।';
-   }
+  const section=document.getElementById(target);
+  if(!section){
+   console.warn('Adorsho Khamar: navigation view not found:',target);
+   return;
   }
-  if(!section)return;
-  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',b===button));
+  e.preventDefault();
+  document.querySelectorAll('#tabs button[data-tab]').forEach(b=>b.classList.toggle('active',b===button));
   document.querySelectorAll('main .view').forEach(v=>v.classList.toggle('hidden',v!==section));
   const modal=document.getElementById('marketScanModal');
-  if(modal){const stop=modal.querySelector('#marketStopCamera');if(stop)stop.click();modal.remove();}
+  if(modal){
+   const stop=modal.querySelector('#marketStopCamera');
+   if(stop)stop.click();
+   modal.remove();
+  }
   section.classList.remove('hidden');
-  if(target==='loanproject'){setTimeout(()=>{const current=document.getElementById('loanproject');if(current){document.querySelectorAll('main .view').forEach(v=>v.classList.toggle('hidden',v!==current));current.classList.remove('hidden');}},0);}
   window.scrollTo({top:0,behavior:'auto'});
- },true);
+ });
 })();
 </script>
 <script>
