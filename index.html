@@ -71,6 +71,46 @@ header{min-height:104px}
 }
 </style>
 
+
+<style id="ui-screen-layout-step-5b">
+/* মডিউল স্ক্রিনগুলোর একীভূত কার্ড ও ফর্ম বিন্যাস */
+.view>.panel{margin-bottom:14px}
+.view>.panel>h2{padding-bottom:10px;border-bottom:1px solid #e7eee8}
+.view>.panel>h2:after{content:"";height:3px;width:42px;background:var(--gold);border-radius:4px;display:block;margin-left:2px}
+.view .fields>div{min-width:0}
+.view input,.view select,.view textarea{min-height:44px}
+.view input:focus,.view select:focus,.view textarea:focus{outline:2px solid #d6a83e55;border-color:var(--green)}
+.view form>.btn{min-height:44px}
+#stats .stat{position:relative;min-height:104px;display:flex;flex-direction:column;justify-content:center;padding:15px 15px 15px 18px;overflow:hidden}
+#stats .stat:before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 5px 5px 0;background:var(--gold)}
+#stats .stat small{font-size:13px}
+#stats .stat strong{font-size:clamp(20px,3vw,26px);overflow-wrap:anywhere}
+#recent{line-height:1.7}
+#home .notice{line-height:1.65}
+#home .actions .btn{min-height:44px}
+#cattleList .cattle-cards{margin-top:4px}
+#cattleList .cattle-card{transition:box-shadow .15s ease,transform .15s ease}
+#cattleList .cattle-card:focus-within{outline:2px solid #d6a83e}
+#health .notice{line-height:1.7}
+.tablewrap{border-radius:10px}
+@media(max-width:600px){
+ .view>.panel{border-radius:14px;margin-bottom:12px}
+ .view>.panel>h2{font-size:18px}
+ .view .fields{grid-template-columns:minmax(0,1fr);gap:10px}
+ .view .fields>div{width:100%}
+ #stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #stats .stat{min-height:92px;padding:12px 10px 12px 14px}
+ #stats .stat strong{font-size:19px}
+ .view form>.btn{width:100%}
+ .view .actions{display:grid;grid-template-columns:1fr}
+ .view .actions .btn{width:100%}
+}
+@media(max-width:360px){
+ #stats .stat strong{font-size:17px}
+ #stats .stat small{font-size:11px}
+}
+</style>
+
 </head>
 <body>
 <div id="supabase-auth-gate">
