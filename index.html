@@ -29,6 +29,48 @@ html.auth-lock #supabase-auth-gate{display:flex}
 #auth-user-bar button{padding:7px 10px}
 </style>
 <script>document.documentElement.classList.add('auth-lock')</script>
+
+<style id="ui-implementation-step-5">
+/* বাস্তব UI সাজানো: ডিজাইন স্পেসিফিকেশনের সঙ্গে সামঞ্জস্য */
+header{min-height:104px}
+.brand h1{letter-spacing:.1px}
+.brand small:last-child{font-weight:600;opacity:.96}
+.tabs{align-items:stretch}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:66px;border-radius:15px;box-shadow:0 2px 7px #183b2409;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.tabs button::before{font-size:19px;line-height:1;display:block}
+.tabs button[data-tab="home"]::before{content:"⌂"}
+.tabs button[data-tab="cattle"]::before{content:"🐄"}
+.tabs button[data-tab="weight"]::before{content:"⚖"}
+.tabs button[data-tab="feed"]::before{content:"🌿"}
+.tabs button[data-tab="health"]::before{content:"✚"}
+.tabs button[data-tab="money"]::before{content:"৳"}
+.tabs button[data-tab="reminders"]::before{content:"◷"}
+.tabs button[data-tab="profitloss"]::before{content:"▥"}
+.tabs button[data-tab="settings"]::before{content:"⚙"}
+.tabs button[data-tab="loanproject"]::before{content:"▤"}
+.tabs button:focus-visible{outline:3px solid #d6a83e;outline-offset:2px}
+.tabs button.active{box-shadow:0 3px 10px #104d3428}
+#home>.grid{margin-bottom:16px}
+#home>.panel{box-shadow:0 4px 16px #183b2410}
+#home>.panel h2{display:flex;align-items:center;gap:8px}
+#home>.panel h2::before{content:"";width:4px;height:20px;border-radius:4px;background:var(--gold);display:inline-block}
+.view{scroll-margin-top:12px}
+@media(max-width:600px){
+ header{min-height:86px}
+ .tabs{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+ .tabs button{min-height:64px;border-radius:14px;font-size:10.5px;padding:6px 2px;gap:5px}
+ .tabs button::before{font-size:18px}
+ .brand h1{font-size:19px}
+ .header-farm-logo{border-radius:12px}
+}
+@media(max-width:360px){
+ .tabs{gap:5px}
+ .tabs button{font-size:9.5px;min-height:60px}
+ .brand h1{font-size:17px}
+ .header-farm-logo{width:60px;height:58px;flex-basis:60px}
+}
+</style>
+
 </head>
 <body>
 <div id="supabase-auth-gate">
