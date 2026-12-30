@@ -363,7 +363,7 @@ render();
     /* Load private cloud data once per sign-in/session start; token refresh events must not restart the check. */
     if(session&&(event==='INITIAL_SESSION'||event==='SIGNED_IN')){
       if(!cloudLoadPromise){
-        cloudLoadPromise=loadFarmCloud().catch(e=>setCloudStatus('ক্লাউড লোড হয়নি: '+(e.message||'অজানা সমস্যা'))).finally(()=>{cloudLoadPromise=null;});
+        cloudLoadPromise=Promise.race([loadFarmCloud(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('ক্লাউড সার্ভার থেকে সময়মতো উত্তর আসেনি। ইন্টারনেট ও Supabase সংযোগ পরীক্ষা করুন।')),15000))]).catch(e=>setCloudStatus('ক্লাউড যাচাই সম্পন্ন হয়নি: '+(e.message||'অজানা সমস্যা')+' আপনার ডিভাইসের তথ্য মুছবেন না।')).finally(()=>{cloudLoadPromise=null;});
       }
     }else if(!session){cloudReady=false;clearTimeout(cloudTimer);}
 
@@ -643,6 +643,7 @@ function shareMedicineOrder(){
   const modal=document.getElementById('marketScanModal');
   if(modal){const stop=modal.querySelector('#marketStopCamera');if(stop)stop.click();modal.remove();}
   section.classList.remove('hidden');
+  if(target==='loanproject'){setTimeout(()=>{const current=document.getElementById('loanproject');if(current){document.querySelectorAll('main .view').forEach(v=>v.classList.toggle('hidden',v!==current));current.classList.remove('hidden');}},0);}
   window.scrollTo({top:0,behavior:'auto'});
  },true);
 })();
