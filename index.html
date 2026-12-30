@@ -485,20 +485,21 @@ render();
         if(localSnapshot===null){
           const restoredData=row.data;
           if(!Array.isArray(restoredData.weightLogs))restoredData.weightLogs=[];
-          setFarmDataSafe(restoredData);
-          setCloudStatus('ক্লাউডে সংরক্ষিত তথ্য পাওয়া গেছে; ডিভাইসে ফেরত আনা হচ্ছে…');
+          if(!setFarmDataSafe(restoredData))render();
+          setCloudStatus('ক্লাউডের সংরক্ষিত তথ্য ডিভাইসে লোড হয়েছে।');
           return;
         }
         try{localStorage.setItem(KEY+'.beforeCloud',localSnapshot);}catch(e){}
-        const useCloud=confirm('এই অ্যাকাউন্টে আগে ক্লাউডের তথ্য পাওয়া গেছে। OK চাপলে ক্লাউডের তথ্য এই ডিভাইসে আসবে; Cancel চাপলে এই ডিভাইসের বর্তমান তথ্য ক্লাউডে রাখা হবে। আপনার পছন্দমতো নির্বাচন করুন।');
+        const useCloud=confirm('এই অ্যাকাউন্টে আগে ক্লাউডের তথ্য পাওয়া গেছে। OK চাপলে ক্লাউডের তথ্য এই ডিভাইসে আসবে। Cancel চাপলে কোনো তথ্য বদলানো বা ক্লাউডে পাঠানো হবে না। আগে ব্যাকআপ রাখুন।');
         if(useCloud){
           const restoredData=row.data;
           if(!Array.isArray(restoredData.weightLogs))restoredData.weightLogs=[];
           if(!setFarmDataSafe(restoredData))render();
           setCloudStatus('ক্লাউড থেকে আপনার সংরক্ষিত তথ্য লোড হয়েছে।');
         }else{
-          try{await uploadFarmData(localData);setCloudStatus('এই ডিভাইসের তথ্য ক্লাউডে সংরক্ষণ হয়েছে।');}
-          catch(e){setCloudStatus('ক্লাউডে সংরক্ষণ হয়নি। এই ডিভাইসের তথ্য অক্ষত আছে। '+(e.message||''));return;}
+          cloudReady=false;
+          setCloudStatus('সিঙ্ক বন্ধ রাখা হয়েছে। ক্লাউড ও ডিভাইসের তথ্য আলাদা আছে; কোনো তথ্য পরিবর্তন বা আপলোড করা হয়নি। আগে ব্যাকআপ নিয়ে তারপর সিদ্ধান্ত নিন।');
+          return;
         }
       }else{
         const restoredData=row.data;
