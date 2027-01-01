@@ -720,6 +720,6 @@ function shareMedicineOrder(){
 })();
 </script>
 <script>
-if ("serviceWorker" in navigator) { window.addEventListener("load", function(){ navigator.serviceWorker.register("./sw.js").catch(function(err){ console.warn("PWA offline setup:",err); }); }); }
+if ("serviceWorker" in navigator) { window.addEventListener("load", function(){ navigator.serviceWorker.register("./sw.js?v=20270101-7",{updateViaCache:"none"}).then(function(reg){return reg.update();}).catch(function(err){ console.warn("PWA offline setup:",err); }); }); }
 </script>
 </body></html>

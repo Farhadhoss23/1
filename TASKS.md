@@ -27,3 +27,11 @@
 - **পরিবর্তন:** static.yml-এর automatic push trigger সরিয়ে রাখা হচ্ছে; deploy.yml একমাত্র automatic Pages deployment করবে। static.yml কেবল manual workflow_dispatch থাকবে।
 - **শাখা:** `fix/single-pages-deploy-workflow`
 - **অবস্থা:** PR/merge এবং পরবর্তী Pages deployment run যাচাই বাকি।
+
+
+## AK-TRAIN-008 — প্রশিক্ষণ মেনু দেখাতে Service Worker আপডেট জোরদার
+- **ব্যবহারকারীর রিপোর্ট:** deployment সফল হলেও ফোনে ১০টি মেনু; প্রশিক্ষণ নেই।
+- **কোড যাচাই:** main-এ ১১টি nav button, প্রশিক্ষণ button দ্বিতীয় অবস্থানে এবং training section আছে। Pages deployment run সফল হয়েছে।
+- **সংশোধন:** Service Worker registration-এ versioned URL ও `updateViaCache: none` এবং `reg.update()`; cache key v6 থেকে v7।
+- **কারণ:** ইনস্টল করা PWA/ব্রাউজারে পুরোনো Service Worker/HTTP cache আটকে থাকার সম্ভাবনা।
+- **শাখা:** `fix/force-training-menu-update`; PR, deployment ও Android test বাকি।
