@@ -11,3 +11,12 @@
 
 - **প্রকাশ:** PR #2 — https://github.com/Farhadhoss23/1/pull/2 (merged); main commit `9a5efde8f4b87f0c5b34487a14735cbbe97a2c01`.
 - **পরবর্তী পরীক্ষা:** লাইভ পেজে প্রশিক্ষণ বাটন, সাতটি বিষয় এবং অন্য ১০টি মেনু ট্যাপ করে দেখা; পুরোনো cache থাকলে পেজ refresh করা।
+
+
+## AK-TRAIN-006 — প্রশিক্ষণ মেনু না দেখানোর PWA cache সমস্যা
+- **ব্যবহারকারীর রিপোর্ট:** লাইভ অ্যাপে এখনও ১০টি মেনু; প্রশিক্ষণ অনুপস্থিত।
+- **যাচাই:** main/index.html-এ ১১টি nav button ও training section আছে; Pages-এর static deploy workflow সফল হয়েছে, deploy.yml duplicate run cancelled হয়েছে।
+- **সম্ভাব্য কারণ:** ফোনে পুরোনো Service Worker/PWA cache রয়ে গেছে।
+- **পরিবর্তন:** Service Worker cache key v5 থেকে v6 করা হয়েছে, যাতে নতুন shell cache install হয়ে পুরোনো cache মুছে যায়।
+- **শাখা:** `fix/training-menu-cache-refresh`
+- **অবস্থা:** কোড পরিবর্তন branch-এ; PR/merge এবং ফোনে পুনঃপরীক্ষা বাকি।
