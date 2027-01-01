@@ -103,3 +103,12 @@
 - **শাখা:** `feature/settings-project-progress-log`.
 - **অবস্থা:** পরিবর্তন branch-এ commit হয়েছে; PR ও live deployment এবং ফোনে Settings নথি দেখা যাচাই বাকি।
 - **নিরাপত্তা:** main-এ merge করা হয়নি; ব্যবহারকারীর অনুমতি ছাড়া merge করা হবে না।
+
+
+## AK-CLOUD-003 — গরুর তালিকা ফাঁকা: নিরাপদ ডিভাইস/ক্লাউড ডায়াগনস্টিক
+- **ব্যবহারকারীর রিপোর্ট:** ২০২৭-০১-০১-এ লগইনের পর গরুর তালিকা ফাঁকা দেখা যাচ্ছে; কারণ এখনো নিশ্চিত নয়।
+- **সোর্স পর্যালোচনা:** অ্যাপ localStorage-এর `adorshoKhamar.v1` এবং Supabase `farm_data` আলাদা করে পড়ে। ক্লাউডে রেকর্ড আছে কি না, local data count এবং আগের cloud decision/copy একসঙ্গে যাচাই না করে Restore বা নতুন data লেখা নিরাপদ নয়।
+- **পরিবর্তন:** ড্যাশবোর্ডে read-only “গরুর তথ্য কোথায় আছে যাচাই” বোতাম যোগ করা হচ্ছে। এটি লগইন account email, local cattle IDs/count, cloud cattle IDs/count, cloud updated_at এবং `.beforeCloud` snapshot count দেখাবে। কোনো write/upsert/restore/delete করবে না।
+- **শাখা:** `fix/diagnose-empty-cattle-list`.
+- **পরীক্ষা:** কোড পরিবর্তন branch-এ; PR review, Pages deployment এবং ব্যবহারকারীর ফোনে বোতাম চালিয়ে ফল জানানো বাকি।
+- **সুরক্ষা:** ফল না দেখা পর্যন্ত নতুন গরু যোগ, backup restore, cloud overwrite বা data delete নয়।
