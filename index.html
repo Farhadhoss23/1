@@ -489,12 +489,24 @@ render();
   }
   function setFarmDataSafe(data){
     try{
-      if(typeof window.adorshoSetData==='function'){window.adorshoSetData(data);if(typeof data.farmLogo==='string'){try{if(data.farmLogo)localStorage.setItem('adorshoKhamar.headerLogo.v1',data.farmLogo);else localStorage.removeItem('adorshoKhamar.headerLogo.v1');}catch(e){}}const im=document.getElementById('headerLogoImage'),tx=document.getElementById('headerLogoText');if(im&&tx){if(data.farmLogo){im.src=data.farmLogo;im.style.display='block';tx.style.display='none';}else{im.removeAttribute('src');im.style.display='none';tx.style.display='block';}}return false;}
-      localStorage.setItem(KEY,JSON.stringify(data));
-      window.location.reload();
-      return true;
+      if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('তথ্যের কাঠামো সঠিক নয়।');
+      /* Persist the complete farm record before changing the live in-memory database. */
+      const serialized=JSON.stringify(data);
+      localStorage.setItem(KEY,serialized);
+      if(typeof window.adorshoSetData==='function')window.adorshoSetData(data);
+      if(typeof data.farmLogo==='string'){
+        if(data.farmLogo)localStorage.setItem('adorshoKhamar.headerLogo.v1',data.farmLogo);
+        else localStorage.removeItem('adorshoKhamar.headerLogo.v1');
+      }
+      const im=document.getElementById('headerLogoImage'),tx=document.getElementById('headerLogoText');
+      if(im&&tx){
+        if(data.farmLogo){im.src=data.farmLogo;im.style.display='block';tx.style.display='none';}
+        else{im.removeAttribute('src');im.style.display='none';tx.style.display='block';}
+      }
+      window.adorshoCurrentData=data;
+      return false;
     }catch(e){
-      setCloudStatus('তথ্য পাওয়া গেছে, কিন্তু ডিভাইসে সংরক্ষণ করা যায়নি। অ্যাপের ডেটা মুছবেন না।');
+      setCloudStatus('ক্লাউডের তথ্য এই ডিভাইসে স্থায়ীভাবে সংরক্ষণ করা যায়নি। কোনো তথ্য মুছবেন না; আগে জায়গা/ব্যাকআপ পরীক্ষা করুন। বিস্তারিত: '+(e.message||'অজানা সমস্যা'));
       return true;
     }
   }
@@ -516,7 +528,7 @@ render();
         if(localSnapshot===null){
           const restoredData=row.data;
           if(!Array.isArray(restoredData.weightLogs))restoredData.weightLogs=[];
-          if(!setFarmDataSafe(restoredData))render();
+          if(setFarmDataSafe(restoredData))return;render();
           setCloudStatus('ক্লাউডের সংরক্ষিত তথ্য ডিভাইসে লোড হয়েছে।');
           return;
         }
@@ -535,7 +547,7 @@ render();
           try{localStorage.removeItem(decisionKey);}catch(e){}
           const restoredData=row.data;
           if(!Array.isArray(restoredData.weightLogs))restoredData.weightLogs=[];
-          if(!setFarmDataSafe(restoredData))render();
+          if(setFarmDataSafe(restoredData))return;render();
           setCloudStatus('ক্লাউড থেকে আপনার সংরক্ষিত তথ্য লোড হয়েছে।');
         }else{
           try{localStorage.setItem(decisionKey,cloudVersion);}catch(e){}
@@ -546,7 +558,7 @@ render();
       }else{
         const restoredData=row.data;
         if(!Array.isArray(restoredData.weightLogs))restoredData.weightLogs=[];
-        if(!setFarmDataSafe(restoredData))render();
+        if(setFarmDataSafe(restoredData))return;render();
         setCloudStatus('ক্লাউডের তথ্যের সঙ্গে এই ডিভাইসের তথ্য মিলে গেছে।');
       }
     }else{
