@@ -79,3 +79,11 @@
 7. সবশেষে Android/PWA পুনরায় খুলে offline/cache ও responsive layout পরীক্ষা।
 
 - **অবস্থা:** সোর্স পর্যালোচনা সম্পন্ন; বাস্তব ফোনে প্রতিটি form/flow পরীক্ষা বাকি। কোনো নতুন feature বা ঝুঁকিপূর্ণ data change করা হয়নি।
+
+
+## AK-CLOUD-001 — ক্লাউড restore ডিভাইসে স্থায়ীভাবে সংরক্ষণ
+- **সমস্যা নিশ্চিত:** `setFarmDataSafe()` আগে `window.adorshoSetData(data)` দিয়ে শুধু in-memory `db` বদলাত, কিন্তু `localStorage[KEY]`-এ লিখত না। reload-এর পর পুরোনো local data ফেরত আসতে পারত।
+- **সংশোধন:** আগে JSON serialize ও localStorage write; সফল হলে in-memory state update; farm logo ও current-data reference sync; write ব্যর্থ হলে স্পষ্ট error এবং কোনো in-memory overwrite নয়।
+- **সুরক্ষা:** স্থানীয় সংরক্ষণ সফল হওয়ার আগে app state বদলায় না; cloud upload স্বয়ংক্রিয়ভাবে চালু করা হয়নি।
+- **অবস্থা:** branch-এ কোড সংশোধন; static review/PR/merge ও test-device যাচাই বাকি।
+- **শাখা:** `fix/cloud-restore-persist-local`.
