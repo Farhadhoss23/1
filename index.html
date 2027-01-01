@@ -463,7 +463,7 @@ render();
     const summarize=(data)=>{
       if(!data||!Array.isArray(data.cattle))return 'গরুর তালিকার তথ্য পাওয়া যায়নি';
       const animals=data.cattle.map(c=>String((c&&c.id)||'আইডি নেই')+(c&&c.name?' — '+String(c.name):''));
-      return data.cattle.length+'টি'+(animals.length?'\\n'+animals.join('\\n'):'');
+      return data.cattle.length+'টি'+(animals.length?'\n'+animals.join('\n'):'');
     };
     try{
       const {data:userData,error:userError}=await client.auth.getUser();
@@ -487,10 +487,10 @@ render();
         'ক্লাউডে সর্বশেষ সংরক্ষণ: '+updated,
         'আগের ক্লাউড-পরীক্ষার আগে রাখা কপি: '+beforeSummary,
         'আগের সিদ্ধান্ত: '+decision
-      ].join('\\n\\n');
+      ].join('\n\n');
       if(diagnosticResult)diagnosticResult.textContent=result;
     }catch(e){
-      if(diagnosticResult)diagnosticResult.textContent='পরীক্ষা সম্পন্ন হয়নি। কোনো তথ্য পরিবর্তন করা হয়নি।\\nকারণ: '+(e&&e.message?e.message:'অজানা সমস্যা');
+      if(diagnosticResult)diagnosticResult.textContent='পরীক্ষা সম্পন্ন হয়নি। কোনো তথ্য পরিবর্তন করা হয়নি।\nকারণ: '+(e&&e.message?e.message:'অজানা সমস্যা');
     }finally{diagnosticButton.disabled=false;}
   });
   function validFarmData(data){
