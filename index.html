@@ -57,6 +57,7 @@ html.auth-lock #supabase-auth-gate{display:flex}
 <div class="grid" id="stats"></div>
 <div class="panel"><h2>সাম্প্রতিক কার্যক্রম</h2><div id="recent" class="muted">এখনো কোনো তথ্য যোগ করা হয়নি।</div></div>
 <div class="notice" id="cloud-status">তথ্য আপাতত এই ডিভাইসের ব্রাউজারে সংরক্ষিত হচ্ছে। ক্লাউড সংরক্ষণ চালু হলে এখানে অবস্থা দেখাবে। নিয়মিত ব্যাকআপ রাখুন।</div>
+<div class="panel"><h2>গরুর তথ্য কোথায় আছে যাচাই</h2><p class="muted">এই পরীক্ষা শুধু ডিভাইস ও ক্লাউডের তথ্য পড়বে। কোনো তথ্য যোগ, মুছা, আপলোড বা Restore করবে না।</p><button class="btn secondary" id="cloudDiagnosticButton" type="button">নিরাপদ তথ্য পরীক্ষা করুন</button><pre id="cloudDiagnosticResult" class="notice" style="white-space:pre-wrap;overflow-wrap:anywhere;margin-top:10px">পরীক্ষা এখনো চালানো হয়নি।</pre></div>
 <div class="panel"><h2>তথ্যের ব্যাকআপ</h2><p class="muted">আপনার গরু, খাবার, চিকিৎসা, আয়-ব্যয় ও রিমাইন্ডারের তথ্য একটি ফাইলে সংরক্ষণ করুন।</p><div class="actions"><button class="btn" type="button" onclick="backupData()">ব্যাকআপ ডাউনলোড</button><button class="btn secondary" type="button" onclick="document.getElementById('restoreFile').click()">ব্যাকআপ ফিরিয়ে আনুন</button><input id="restoreFile" type="file" accept="application/json,.json" class="hidden"></div><p class="muted" style="font-size:12px;margin-top:10px">ব্যাকআপ ফাইলটি মোবাইলে নিরাপদ স্থানে রাখুন। ফিরিয়ে আনার সময় বর্তমান তথ্য প্রতিস্থাপিত হবে।</p></div>
 <div class="panel"><h2>ডিজাইনের ব্যাকআপ</h2><p class="muted">অ্যাপের বর্তমান রং, লেখা ও সাজানোর ডিজাইন আলাদা ফাইলে সংরক্ষণ করুন। পরে সেই ফাইল দিয়ে ডিজাইন ফিরিয়ে আনতে পারবেন।</p><div class="actions"><button class="btn" type="button" onclick="backupDesign()">ডিজাইন ব্যাকআপ ডাউনলোড</button><button class="btn secondary" type="button" onclick="document.getElementById('restoreDesignFile').click()">ডিজাইন ফিরিয়ে আনুন</button><input id="restoreDesignFile" type="file" accept="application/json,.json" class="hidden"></div><p class="muted" style="font-size:12px;margin-top:10px">এটি শুধু ডিজাইনের ফাইল; গরু ও হিসাবের তথ্য আলাদা ব্যাকআপে থাকবে।</p></div>
 </section>
@@ -454,6 +455,44 @@ render();
   let cloudReady=false, cloudTimer=null, cloudBusy=false, cloudAgain=false;
   const cloudStatus=document.getElementById('cloud-status');
   const setCloudStatus=(s)=>{if(cloudStatus)cloudStatus.textContent=s;};
+  const diagnosticButton=document.getElementById('cloudDiagnosticButton');
+  const diagnosticResult=document.getElementById('cloudDiagnosticResult');
+  if(diagnosticButton)diagnosticButton.addEventListener('click',async function(){
+    diagnosticButton.disabled=true;
+    if(diagnosticResult)diagnosticResult.textContent='ডিভাইস ও ক্লাউডের তথ্য শুধু পড়ে যাচাই করা হচ্ছে…';
+    const summarize=(data)=>{
+      if(!data||!Array.isArray(data.cattle))return 'গরুর তালিকার তথ্য পাওয়া যায়নি';
+      const animals=data.cattle.map(c=>String((c&&c.id)||'আইডি নেই')+(c&&c.name?' — '+String(c.name):''));
+      return data.cattle.length+'টি'+(animals.length?'\n'+animals.join('\n'):'');
+    };
+    try{
+      const {data:userData,error:userError}=await client.auth.getUser();
+      if(userError||!userData||!userData.user)throw userError||new Error('লগইন সেশন পাওয়া যায়নি।');
+      const localData=getFarmDataSafe();
+      let beforeData=null;
+      try{const raw=localStorage.getItem(KEY+'.beforeCloud');beforeData=raw?JSON.parse(raw):null;}catch(e){}
+      const decisionKey='adorshoKhamar.cloudDecision.v1.'+userData.user.id;
+      let decision='কোনো সংরক্ষিত সিদ্ধান্ত নেই';
+      try{if(localStorage.getItem(decisionKey))decision='আগেরবার এই ক্লাউড সংস্করণে ডিভাইসের তথ্য রাখার সিদ্ধান্ত ছিল';}catch(e){}
+      const {data:row,error}=await client.from('farm_data').select('data,updated_at').eq('user_id',userData.user.id).maybeSingle();
+      if(error)throw error;
+      const cloudSummary=row? summarize(row.data):'এই লগইন অ্যাকাউন্টে farm_data রেকর্ড নেই';
+      const beforeSummary=beforeData?summarize(beforeData):'আগের ক্লাউড-পরীক্ষার আগে সংরক্ষিত আলাদা কপি পাওয়া যায়নি';
+      const updated=row&&row.updated_at?new Date(row.updated_at).toLocaleString('bn-BD'):'তারিখ নেই';
+      const result=[
+        'নিরাপদ পরীক্ষা সম্পন্ন — কোনো তথ্য পরিবর্তন করা হয়নি।',
+        'লগইন অ্যাকাউন্ট: '+(userData.user.email||'ইমেইল দেখানো যাচ্ছে না'),
+        'এই ডিভাইসের গরু: '+summarize(localData),
+        'ক্লাউডের গরু: '+cloudSummary,
+        'ক্লাউডে সর্বশেষ সংরক্ষণ: '+updated,
+        'আগের ক্লাউড-পরীক্ষার আগে রাখা কপি: '+beforeSummary,
+        'আগের সিদ্ধান্ত: '+decision
+      ].join('\n\n');
+      if(diagnosticResult)diagnosticResult.textContent=result;
+    }catch(e){
+      if(diagnosticResult)diagnosticResult.textContent='পরীক্ষা সম্পন্ন হয়নি। কোনো তথ্য পরিবর্তন করা হয়নি।\nকারণ: '+(e&&e.message?e.message:'অজানা সমস্যা');
+    }finally{diagnosticButton.disabled=false;}
+  });
   function validFarmData(data){
     return !!data && ['cattle','feed','health','money','reminders'].every(k=>Array.isArray(data[k])) &&
        (data.medicineCatalog===undefined || Array.isArray(data.medicineCatalog)) &&
