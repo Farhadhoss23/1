@@ -521,15 +521,26 @@ render();
           return;
         }
         try{localStorage.setItem(KEY+'.beforeCloud',localSnapshot);}catch(e){}
-        const useCloud=confirm('এই অ্যাকাউন্টে আগে ক্লাউডের তথ্য পাওয়া গেছে। OK চাপলে ক্লাউডের তথ্য এই ডিভাইসে আসবে। Cancel চাপলে কোনো তথ্য বদলানো বা ক্লাউডে পাঠানো হবে না। আগে ব্যাকআপ রাখুন।');
+        const decisionKey='adorshoKhamar.cloudDecision.v1.'+userData.user.id;
+        const cloudVersion=String(row.updated_at||'no-updated-at');
+        let previousDecision='';
+        try{previousDecision=localStorage.getItem(decisionKey)||'';}catch(e){}
+        if(previousDecision===cloudVersion){
+          cloudReady=false;
+          setCloudStatus('আগের সিদ্ধান্ত অনুযায়ী এই ডিভাইসের তথ্য অপরিবর্তিত রাখা হয়েছে। ক্লাউডের তথ্য আনতে চাইলে আগে ব্যাকআপ নিয়ে সেটিংস থেকে সিঙ্ক সিদ্ধান্ত পরিবর্তন করুন।');
+          return;
+        }
+        const useCloud=confirm('এই অ্যাকাউন্টে আগে ক্লাউডের তথ্য পাওয়া গেছে। OK চাপলে ক্লাউডের তথ্য এই ডিভাইসে আসবে। Cancel চাপলে এই ডিভাইসের তথ্য অপরিবর্তিত থাকবে এবং একই ক্লাউড সংস্করণের জন্য এই সতর্কবার্তা আর দেখানো হবে না। ক্লাউডের তথ্য নতুন হলে আবার জিজ্ঞাসা করা হবে। আগে ব্যাকআপ রাখুন।');
         if(useCloud){
+          try{localStorage.removeItem(decisionKey);}catch(e){}
           const restoredData=row.data;
           if(!Array.isArray(restoredData.weightLogs))restoredData.weightLogs=[];
           if(!setFarmDataSafe(restoredData))render();
           setCloudStatus('ক্লাউড থেকে আপনার সংরক্ষিত তথ্য লোড হয়েছে।');
         }else{
+          try{localStorage.setItem(decisionKey,cloudVersion);}catch(e){}
           cloudReady=false;
-          setCloudStatus('সিঙ্ক বন্ধ রাখা হয়েছে। ক্লাউড ও ডিভাইসের তথ্য আলাদা আছে; কোনো তথ্য পরিবর্তন বা আপলোড করা হয়নি। আগে ব্যাকআপ নিয়ে তারপর সিদ্ধান্ত নিন।');
+          setCloudStatus('আপনার আগের সিদ্ধান্ত অনুযায়ী এই ডিভাইসের তথ্য রাখা হয়েছে। ক্লাউড ও ডিভাইসের তথ্য আলাদা আছে; কোনো তথ্য পরিবর্তন বা আপলোড করা হয়নি। ক্লাউডে নতুন তথ্য এলে আবার সতর্ক করা হবে।');
           return;
         }
       }else{
