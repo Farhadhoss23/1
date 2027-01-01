@@ -20,3 +20,10 @@
 - **পরিবর্তন:** Service Worker cache key v5 থেকে v6 করা হয়েছে, যাতে নতুন shell cache install হয়ে পুরোনো cache মুছে যায়।
 - **শাখা:** `fix/training-menu-cache-refresh`
 - **অবস্থা:** কোড পরিবর্তন branch-এ; PR/merge এবং ফোনে পুনঃপরীক্ষা বাকি।
+
+
+## AK-TRAIN-007 — Pages deployment workflow conflict কমানো
+- **যাচাই:** একই main push-এ deploy.yml ও static.yml দুইটি Pages workflow চালু ছিল; একই `pages` concurrency group-এ একটি run cancel হয়েছে।
+- **পরিবর্তন:** static.yml-এর automatic push trigger সরিয়ে রাখা হচ্ছে; deploy.yml একমাত্র automatic Pages deployment করবে। static.yml কেবল manual workflow_dispatch থাকবে।
+- **শাখা:** `fix/single-pages-deploy-workflow`
+- **অবস্থা:** PR/merge এবং পরবর্তী Pages deployment run যাচাই বাকি।
